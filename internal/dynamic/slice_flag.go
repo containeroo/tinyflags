@@ -58,7 +58,35 @@ func (f *SliceFlag[T]) Finalize(fn func(T) T) *SliceFlag[T] {
 	return f
 }
 
-// FinalizeDefaultValue runs the finalizer for defaults when unset.
+// ValidateAll validates the complete slice for each explicitly supplied instance.
+// Passing nil removes the hook.
+func (f *SliceFlag[T]) ValidateAll(fn func([]T) error) *SliceFlag[T] {
+	f.item.collection.Validate = fn
+	return f
+}
+
+// FinalizeAll transforms the complete slice for each explicitly supplied instance.
+// Passing nil removes the hook.
+func (f *SliceFlag[T]) FinalizeAll(fn func([]T) ([]T, error)) *SliceFlag[T] {
+	f.item.collection.Finalize = fn
+	return f
+}
+
+// ValidateAllWithID validates the complete slice with its instance ID.
+// It runs after ValidateAll; passing nil removes the hook.
+func (f *SliceFlag[T]) ValidateAllWithID(fn func(string, []T) error) *SliceFlag[T] {
+	f.item.validateAllID = fn
+	return f
+}
+
+// FinalizeAllWithID transforms the complete slice with its instance ID.
+// It runs after FinalizeAll; passing nil removes the hook.
+func (f *SliceFlag[T]) FinalizeAllWithID(fn func(string, []T) ([]T, error)) *SliceFlag[T] {
+	f.item.finalizeAllID = fn
+	return f
+}
+
+// FinalizeDefaultValue runs element finalization and non-ID collection hooks on the shared default.
 func (f *SliceFlag[T]) FinalizeDefaultValue() *SliceFlag[T] {
 	f.item.setFinalizeDefaultValue()
 	return f

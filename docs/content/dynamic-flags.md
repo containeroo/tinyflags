@@ -87,6 +87,9 @@ results are appended in order. Repeated flags append more elements. The returned
 handle supports `Delimiter`, `PreserveSpace`, `Validate`, `Choices`, and finalizers,
 with validation and finalization applied to each expanded element. Unset IDs use
 the default; a successful empty expansion stores an empty slice.
+Use `ValidateAll`, `FinalizeAll`, `ValidateAllWithID`, and `FinalizeAllWithID`
+for complete per-instance slices after all input has been collected. See
+[Validation and finalization](validation.md#collection-hooks-for-slice-flags).
 
 ## Dynamic flag accessors
 

@@ -53,6 +53,9 @@ func (f *FlagSet) builtinRequest() error {
 // validateParsedValues applies finalization and runs every post-parse validation stage.
 func (f *FlagSet) validateParsedValues() error {
 	f.applyDefaultFinalizers()
+	if err := f.applyCollectionHooks(); err != nil {
+		return err
+	}
 
 	if err := f.checkRequired(); err != nil {
 		return err

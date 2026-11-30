@@ -1,6 +1,10 @@
 package engine
 
-import "github.com/containeroo/tinyflags/internal/core"
+import (
+	"fmt"
+
+	"github.com/containeroo/tinyflags/internal/core"
+)
 
 // resetParseState clears positional args and resets parse lifecycles.
 func (f *FlagSet) resetParseState() {
@@ -35,4 +39,31 @@ func (f *FlagSet) visitParseLifecycles(visit func(core.ParseLifecycle)) {
 			}
 		}
 	}
+}
+
+// applyCollectionHooks processes accumulated slices in registration order.
+func (f *FlagSet) applyCollectionHooks() error {
+	for _, flag := range f.staticFlagsOrder {
+		finalizer, ok := flag.Value.(core.CollectionFinalizer)
+		if !ok {
+			continue
+		}
+		if err := finalizer.FinalizeCollection(); err != nil {
+			return fmt.Errorf("invalid value for flag --%s: %w", flag.Name, err)
+		}
+	}
+
+	for _, group := range f.dynamicGroupsOrder {
+		for _, flag := range group.Flags() {
+			finalizer, ok := group.Items()[flag.Name].Value.(core.DynamicCollectionFinalizer)
+			if !ok {
+				continue
+			}
+			if err := finalizer.FinalizeCollections(group.Name()); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

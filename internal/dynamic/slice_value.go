@@ -2,6 +2,8 @@ package dynamic
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 
 	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/utils"
@@ -9,15 +11,18 @@ import (
 
 // DynamicSliceValue holds parsed slice values per ID with parsing, formatting, and validation.
 type DynamicSliceValue[T any] struct {
-	parse      func(string) ([]T, error) // Expands one input chunk into elements
-	field      string                    // Flag field name
-	def        []T                       // Default slice value
-	baseDef    []T                       // Original default slice value
-	changed    bool                      // Whether the value was changed
-	input      core.SliceInputConfig     // Shared slice-input behavior
-	hooks      core.ValueHooks[T]        // Shared parse/format/validate/finalize behavior
-	finalizeID func(string, T) T         // Optional finalizer function with ID
-	values     map[string][]T            // Parsed values per ID
+	parse         func(string) ([]T, error)      // Expands one input chunk into elements
+	field         string                         // Flag field name
+	def           []T                            // Default slice value
+	baseDef       []T                            // Original default slice value
+	changed       bool                           // Whether the value was changed
+	input         core.SliceInputConfig          // Shared slice-input behavior
+	hooks         core.ValueHooks[T]             // Shared parse/format/validate/finalize behavior
+	finalizeID    func(string, T) T              // Optional finalizer function with ID
+	collection    core.SliceHooks[T]             // Complete-slice validation and finalization hooks.
+	validateAllID func(string, []T) error        // Optional collection validator with ID.
+	finalizeAllID func(string, []T) ([]T, error) // Optional collection finalizer with ID.
+	values        map[string][]T                 // Parsed values per ID
 }
 
 // NewDynamicSliceValue creates a new dynamic slice value.
@@ -126,6 +131,47 @@ func (d *DynamicSliceValue[T]) FieldName() string {
 // ApplyDefaultFinalize applies the default-only finalizer for unset IDs.
 func (d *DynamicSliceValue[T]) ApplyDefaultFinalize() {
 	d.hooks.ApplyDefaultSlice(d.def, false)
+}
+
+// FinalizeCollections applies collection hooks to explicit instances and eligible defaults.
+func (d *DynamicSliceValue[T]) FinalizeCollections(group string) error {
+	if d.hooks.FinalizeDefault {
+		values, err := core.ApplySliceHooks(d.def, d.collection)
+		if err != nil {
+			return fmt.Errorf("invalid default for --%s.ID.%s: %w", group, d.field, err)
+		}
+		d.def = values
+	}
+
+	if d.collection.Validate == nil && d.collection.Finalize == nil && d.validateAllID == nil && d.finalizeAllID == nil {
+		return nil
+	}
+
+	for _, id := range slices.Sorted(maps.Keys(d.values)) {
+		values, err := core.ApplySliceHooks(d.values[id], d.collection, d.collectionForID(id))
+		if err != nil {
+			return fmt.Errorf("invalid value for flag --%s.%s.%s: %w", group, id, d.field, err)
+		}
+		d.values[id] = values
+	}
+
+	return nil
+}
+
+// collectionForID adapts instance-aware callbacks to the shared collection lifecycle.
+func (d *DynamicSliceValue[T]) collectionForID(id string) core.SliceHooks[T] {
+	hooks := core.SliceHooks[T]{}
+	if d.validateAllID != nil {
+		hooks.Validate = func(values []T) error {
+			return d.validateAllID(id, values)
+		}
+	}
+	if d.finalizeAllID != nil {
+		hooks.Finalize = func(values []T) ([]T, error) {
+			return d.finalizeAllID(id, values)
+		}
+	}
+	return hooks
 }
 
 // GetAny returns the slice as any for a given ID, falling back to default.

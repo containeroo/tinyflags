@@ -114,7 +114,7 @@ fs.Validate(func() error {
 
 3. **FinalizeDefaultValue**
    - Runs only when a flag is _unset_ (after env parsing), and does not mark it as changed.
-   - Uses the flag’s `Finalize(...)` function; no separate function is provided.
+   - Uses the flag’s `Finalize(...)` function; slice flags also run their collection hooks as described below.
 
    ```go
    fs.String("name", " app ", "Name").
@@ -123,6 +123,59 @@ fs.Validate(func() error {
    ```
 
    - Useful for trimming whitespace, applying normalization, setting derived defaults, etc.
+
+## Collection hooks for slice flags
+
+All static and dynamic slice builders support `ValidateAll(func([]T) error)` and
+`FinalizeAll(func([]T) ([]T, error))` alongside their element-level hooks. The
+collection hooks run once after CLI arguments and environment values have been
+loaded and default element finalization has run. Repeated flags are accumulated
+before collection validation and finalization.
+
+```go
+names := fs.StringSlice("name", nil, "Names").
+    FinalizeAll(func(values []string) ([]string, error) {
+        slices.Sort(values)
+        return slices.Compact(values), nil
+    }).Value()
+```
+
+For example, `--name=b,a --name=b` produces `[]string{"a", "b"}`.
+
+Use `AllowEmpty()` to permit empty input elements before collection processing.
+To interpret a single empty element as clearing the slice, use:
+
+```go
+fs.StringSliceVar(&groups, "admin-groups", nil, "Administrator groups").
+    AllowEmpty().
+    FinalizeAll(func(values []string) ([]string, error) {
+        if len(values) == 1 && values[0] == "" {
+            return nil, nil
+        }
+        return values, nil
+    })
+```
+
+An explicitly supplied slice remains changed even when the finalizer returns nil.
+`Required()` checks presence and `NotEmpty()` checks the finalized value.
+Overrides and origins report the finalized value and original input source.
+
+Collection validators and finalizers receive shallow copies (pointer elements
+still refer to their original objects). Validation runs before finalization;
+callback errors abort parsing and identify the flag. A failed callback does not
+publish a transformed slice for that flag or dynamic instance. Passing nil
+removes a hook; registering it again replaces the previous callback.
+
+Untouched static defaults skip collection hooks unless `FinalizeDefaultValue()`
+is enabled. With it enabled, both collection hooks run after element default
+finalization. Dynamic slices apply non-ID hooks once to their shared default
+when enabled; ID-aware callbacks run only for explicitly supplied instances.
+When both regular and ID-aware hooks exist, the order is regular validation,
+ID-aware validation, regular finalization, ID-aware finalization.
+
+Help/version requests skip collection hooks. Empty environment variables retain
+their existing unset semantics; nonempty environment inputs use the same
+collection lifecycle as CLI input.
 
 ## Validator helpers
 

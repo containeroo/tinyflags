@@ -10,11 +10,12 @@ import (
 
 // SliceValue implements slice flag parsing and validation.
 type SliceValue[T any] struct {
-	ptr     *[]T                  // Destination that receives the current slice.
-	def     []T                   // Value restored before each parse.
-	changed bool                  // Whether parsing explicitly assigned a value.
-	input   core.SliceInputConfig // Input splitting and normalization behavior.
-	hooks   core.ValueHooks[T]    // Element conversion, validation, and finalization hooks.
+	ptr        *[]T                  // Destination that receives the current slice.
+	def        []T                   // Value restored before each parse.
+	changed    bool                  // Whether parsing explicitly assigned a value.
+	input      core.SliceInputConfig // Input splitting and normalization behavior.
+	hooks      core.ValueHooks[T]    // Element conversion, validation, and finalization hooks.
+	collection core.SliceHooks[T]    // Complete-slice validation and finalization hooks.
 }
 
 // NewSliceValue creates a new slice value.
@@ -99,6 +100,20 @@ func (v *SliceValue[T]) Base() *SliceValue[T] { return v }
 // ApplyDefaultFinalize applies the default-only finalizer when unset.
 func (v *SliceValue[T]) ApplyDefaultFinalize() {
 	v.hooks.ApplyDefaultSlice(*v.ptr, v.changed)
+}
+
+// FinalizeCollection applies collection hooks to the effective slice after parsing.
+func (v *SliceValue[T]) FinalizeCollection() error {
+	if !v.changed && !v.hooks.FinalizeDefault {
+		return nil
+	}
+
+	values, err := core.ApplySliceHooks(*v.ptr, v.collection)
+	if err != nil {
+		return err
+	}
+	*v.ptr = values
+	return nil
 }
 
 // isSlice is a no-op marker method to implement core.SliceMarker.

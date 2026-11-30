@@ -33,6 +33,16 @@ type ParseLifecycle interface {
 	ParseStateResetter
 }
 
+// CollectionFinalizer processes a complete static slice after input loading.
+type CollectionFinalizer interface {
+	FinalizeCollection() error
+}
+
+// DynamicCollectionFinalizer processes complete slices for dynamic instance IDs.
+type DynamicCollectionFinalizer interface {
+	FinalizeCollections(group string) error
+}
+
 // GroupItem holds a single flag and its value for a dynamic group.
 type GroupItem struct {
 	Value DynamicValue // Per-ID storage and parsing behavior for this field.

@@ -6,8 +6,9 @@ Tinyflags applies input in this order:
 2. Handle built-in `--help` / `--version` exits.
 3. Load unset static and dynamic flags from environment variables.
 4. Apply default finalizers for unset values.
-5. Run required/group/dependency checks and positional validation and finalization.
-6. Run registered cross-flag validators.
+5. Run slice collection validation and finalization (`ValidateAll`, `FinalizeAll`).
+6. Run required/group/dependency checks and positional validation and finalization.
+7. Run registered cross-flag validators.
 
 Additional behavior:
 
