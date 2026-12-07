@@ -71,14 +71,26 @@ fs.Validate(func() error {
    sessionSecret := fs.String("oidc-session-secret", "", "OIDC session secret").
        Validate(tinyflags.Optional(tinyflags.MinLength(32))).
        Value()
+
+   encryptionKey := fs.String("encryption-key", "", "Raw encryption key").
+       Validate(tinyflags.ExactLength(32)).
+       Required().
+       Value()
    ```
 
    `AtLeast` and `AtMost` provide one-sided inclusive bounds. `Between` is inclusive
    and panics when its minimum is greater than its maximum. Numeric validators also
-   support named numeric types such as `time.Duration`. `MinLength`, `MaxLength`, and
-   `LengthBetween` use Go's `len` for string length. `Optional` skips the wrapped
-   validator only when the value equals the type's zero value, such as `""`, `0`, or
-   `false`.
+   support named numeric types such as `time.Duration`.
+
+   `MinLength`, `MaxLength`, `ExactLength`, and `LengthBetween` use Go's `len`
+   to count bytes, not Unicode characters. For example, `ExactLength(2)` accepts
+   `"é"`. All four panic on negative bounds; `LengthBetween` also panics when
+   its minimum exceeds its maximum. Zero and equal bounds are valid.
+
+   `Optional` skips the wrapped validator only when the value equals the type's
+   zero value, such as `""`, `0`, or `false`. For an optional fixed-length value,
+   use `tinyflags.Optional(tinyflags.ExactLength(32))`. An encoded key must be decoded
+   and validated separately if the constraint applies to its decoded length.
 
 2. **Finalize**
    - Only after validation succeeds, Tinyflags passes the parsed value through your finalizer:
@@ -182,5 +194,5 @@ collection lifecycle as CLI input.
 - `Positive[T]()` / `NonNegative[T]()` — reusable numeric validators for positive and non-negative values.
 - `AtLeast(min)` / `AtMost(max)` / `Between(min, max)` — reusable inclusive validators for ordered values.
 - `NotBlank()` — rejects empty or whitespace-only strings.
-- `MinLength(min)` / `MaxLength(max)` / `LengthBetween(min, max)` — reusable string-length validators.
+- `MinLength(min)` / `MaxLength(max)` / `ExactLength(n)` / `LengthBetween(min, max)` — reusable string byte-length validators.
 - `Optional(validator)` — skips a wrapped validator when the value is the zero value for its type.

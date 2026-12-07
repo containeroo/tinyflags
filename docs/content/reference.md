@@ -91,7 +91,7 @@ Flags:
 - `Positive[T]()` / `NonNegative[T]()` — reusable numeric validators for positive and non-negative values.
 - `AtLeast(min)` / `AtMost(max)` / `Between(min, max)` — reusable inclusive validators for ordered values.
 - `NotBlank()` — rejects empty or whitespace-only strings.
-- `MinLength(min)` / `MaxLength(max)` / `LengthBetween(min, max)` — reusable string-length validators.
+- `MinLength(min)` / `MaxLength(max)` / `ExactLength(n)` / `LengthBetween(min, max)` — reusable string byte-length validators.
 - `Optional(validator)` — skips a wrapped validator when the value is the zero value for its type.
 - `Override` / `Overrides` — one reporting value together with its `ValueOrigin`, and the map of all explicit overrides.
 - `ValueOrigin` — exact provenance (`Source` plus the winning flag or environment key); its `String()` method returns labels such as `Flag · -p` and `Environment · APP_HOST`.

@@ -105,31 +105,60 @@ func NotBlank() func(string) error {
 	}
 }
 
-// MinLength returns a validator that requires a string to have at least min characters.
+// MinLength returns a validator that requires at least min bytes and panics if min is negative.
 func MinLength(min int) func(string) error {
+	if min < 0 {
+		panic("tinyflags: MinLength minimum must not be negative")
+	}
+
 	return func(value string) error {
 		if len(value) < min {
-			return fmt.Errorf("must be at least %d characters", min)
+			return fmt.Errorf("must be at least %d bytes", min)
 		}
 		return nil
 	}
 }
 
-// MaxLength returns a validator that requires a string to have at most max characters.
+// MaxLength returns a validator that requires at most max bytes and panics if max is negative.
 func MaxLength(max int) func(string) error {
+	if max < 0 {
+		panic("tinyflags: MaxLength maximum must not be negative")
+	}
+
 	return func(value string) error {
 		if len(value) > max {
-			return fmt.Errorf("must be at most %d characters", max)
+			return fmt.Errorf("must be at most %d bytes", max)
 		}
 		return nil
 	}
 }
 
-// LengthBetween returns a validator that requires a string length within the inclusive min/max range.
+// ExactLength returns a validator that requires exactly n bytes and panics if n is negative.
+func ExactLength(n int) func(string) error {
+	if n < 0 {
+		panic("tinyflags: ExactLength length must not be negative")
+	}
+
+	return func(value string) error {
+		if len(value) != n {
+			return fmt.Errorf("must be exactly %d bytes", n)
+		}
+		return nil
+	}
+}
+
+// LengthBetween returns a validator for an inclusive byte-length range and panics if the bounds are invalid.
 func LengthBetween(min, max int) func(string) error {
+	if min < 0 || max < 0 {
+		panic("tinyflags: LengthBetween bounds must not be negative")
+	}
+	if min > max {
+		panic("tinyflags: LengthBetween minimum must be less than or equal to maximum")
+	}
+
 	return func(value string) error {
 		if len(value) < min || len(value) > max {
-			return fmt.Errorf("must be between %d and %d characters (inclusive)", min, max)
+			return fmt.Errorf("must be between %d and %d bytes (inclusive)", min, max)
 		}
 		return nil
 	}

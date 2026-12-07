@@ -145,7 +145,12 @@ func TestMinLength(t *testing.T) {
 	validate := tinyflags.MinLength(3)
 	assert.NoError(t, validate("abc"))
 	assert.NoError(t, validate("abcd"))
-	assert.EqualError(t, validate("ab"), "must be at least 3 characters")
+	assert.EqualError(t, validate("ab"), "must be at least 3 bytes")
+	assert.NoError(t, validate("éa"))
+	assert.NoError(t, tinyflags.MinLength(0)(""))
+	assert.PanicsWithValue(t, "tinyflags: MinLength minimum must not be negative", func() {
+		tinyflags.MinLength(-1)
+	})
 }
 
 // TestMaxLength verifies inclusive maximum string length validation.
@@ -155,7 +160,52 @@ func TestMaxLength(t *testing.T) {
 	validate := tinyflags.MaxLength(3)
 	assert.NoError(t, validate("abc"))
 	assert.NoError(t, validate("ab"))
-	assert.EqualError(t, validate("abcd"), "must be at most 3 characters")
+	assert.EqualError(t, validate("abcd"), "must be at most 3 bytes")
+	assert.EqualError(t, validate("éé"), "must be at most 3 bytes")
+	assert.NoError(t, tinyflags.MaxLength(0)(""))
+	assert.EqualError(t, tinyflags.MaxLength(0)("a"), "must be at most 0 bytes")
+	assert.PanicsWithValue(t, "tinyflags: MaxLength maximum must not be negative", func() {
+		tinyflags.MaxLength(-1)
+	})
+}
+
+// TestExactLength verifies exact byte-length validation.
+func TestExactLength(t *testing.T) {
+	t.Parallel()
+
+	t.Run("exactLength", func(t *testing.T) {
+		t.Parallel()
+
+		validate := tinyflags.ExactLength(3)
+		assert.NoError(t, validate("abc"))
+		assert.EqualError(t, validate("ab"), "must be exactly 3 bytes")
+		assert.EqualError(t, validate("abcd"), "must be exactly 3 bytes")
+		assert.EqualError(t, validate(""), "must be exactly 3 bytes")
+	})
+
+	t.Run("byteLength", func(t *testing.T) {
+		t.Parallel()
+
+		validate := tinyflags.ExactLength(2)
+		assert.NoError(t, validate("é"))
+		assert.EqualError(t, validate("éé"), "must be exactly 2 bytes")
+	})
+
+	t.Run("zeroLength", func(t *testing.T) {
+		t.Parallel()
+
+		validate := tinyflags.ExactLength(0)
+		assert.NoError(t, validate(""))
+		assert.EqualError(t, validate("a"), "must be exactly 0 bytes")
+	})
+
+	t.Run("negativeLengthPanics", func(t *testing.T) {
+		t.Parallel()
+
+		assert.PanicsWithValue(t, "tinyflags: ExactLength length must not be negative", func() {
+			tinyflags.ExactLength(-1)
+		})
+	})
 }
 
 // TestLengthBetween verifies inclusive string length range validation.
@@ -166,8 +216,36 @@ func TestLengthBetween(t *testing.T) {
 	assert.NoError(t, validate("ab"))
 	assert.NoError(t, validate("abc"))
 	assert.NoError(t, validate("abcd"))
-	assert.EqualError(t, validate("a"), "must be between 2 and 4 characters (inclusive)")
-	assert.EqualError(t, validate("abcde"), "must be between 2 and 4 characters (inclusive)")
+	assert.EqualError(t, validate("a"), "must be between 2 and 4 bytes (inclusive)")
+	assert.EqualError(t, validate("abcde"), "must be between 2 and 4 bytes (inclusive)")
+	assert.NoError(t, validate("é"))
+	assert.EqualError(t, validate("ééé"), "must be between 2 and 4 bytes (inclusive)")
+	assert.NoError(t, tinyflags.LengthBetween(0, 0)(""))
+	assert.NoError(t, tinyflags.LengthBetween(3, 3)("abc"))
+
+	t.Run("negativeMinimumPanics", func(t *testing.T) {
+		t.Parallel()
+
+		assert.PanicsWithValue(t, "tinyflags: LengthBetween bounds must not be negative", func() {
+			tinyflags.LengthBetween(-1, 3)
+		})
+	})
+
+	t.Run("negativeMaximumPanics", func(t *testing.T) {
+		t.Parallel()
+
+		assert.PanicsWithValue(t, "tinyflags: LengthBetween bounds must not be negative", func() {
+			tinyflags.LengthBetween(0, -1)
+		})
+	})
+
+	t.Run("reversedBoundsPanic", func(t *testing.T) {
+		t.Parallel()
+
+		assert.PanicsWithValue(t, "tinyflags: LengthBetween minimum must be less than or equal to maximum", func() {
+			tinyflags.LengthBetween(4, 2)
+		})
+	})
 }
 
 // TestOptional verifies that zero values skip the wrapped validator.
@@ -180,7 +258,7 @@ func TestOptional(t *testing.T) {
 		validate := tinyflags.Optional(tinyflags.MinLength(3))
 		assert.NoError(t, validate(""))
 		assert.NoError(t, validate("abc"))
-		assert.EqualError(t, validate("ab"), "must be at least 3 characters")
+		assert.EqualError(t, validate("ab"), "must be at least 3 bytes")
 	})
 
 	t.Run("integer", func(t *testing.T) {
@@ -214,5 +292,36 @@ func TestOptionalMinLengthIntegration(t *testing.T) {
 
 	err := fs.Parse([]string{"--oidc-session-secret=too-short"})
 	require.Error(t, err)
-	assert.EqualError(t, err, "invalid value for flag --oidc-session-secret: must be at least 32 characters")
+	assert.EqualError(t, err, "invalid value for flag --oidc-session-secret: must be at least 32 bytes")
+}
+
+// TestExactLengthIntegration verifies exact-length validation with the flag parser.
+func TestExactLengthIntegration(t *testing.T) {
+	t.Parallel()
+
+	t.Run("required", func(t *testing.T) {
+		t.Parallel()
+
+		fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
+		key := fs.String("key", "", "Encryption key").
+			Validate(tinyflags.ExactLength(32)).
+			Required().Value()
+
+		assert.Error(t, fs.Parse(nil))
+		assert.EqualError(t, fs.Parse([]string{"--key=short"}), "invalid value for flag --key: must be exactly 32 bytes")
+		require.NoError(t, fs.Parse([]string{"--key=01234567890123456789012345678901"}))
+		assert.Equal(t, "01234567890123456789012345678901", *key)
+	})
+
+	t.Run("optional", func(t *testing.T) {
+		t.Parallel()
+
+		fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
+		fs.String("key", "", "Encryption key").
+			Validate(tinyflags.Optional(tinyflags.ExactLength(32)))
+
+		assert.NoError(t, fs.Parse(nil))
+		assert.NoError(t, fs.Parse([]string{"--key="}))
+		assert.EqualError(t, fs.Parse([]string{"--key=short"}), "invalid value for flag --key: must be exactly 32 bytes")
+	})
 }
