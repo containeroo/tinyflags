@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"io"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -550,10 +551,8 @@ func (f *FlagSet) GetOneOfGroup(name string) *core.OneOfGroupGroup {
 func (f *FlagSet) AttachToOneOfGroup(bf *core.BaseFlag, group string) {
 	g := f.GetOneOfGroup(group)
 	g.Flags = append(g.Flags, bf)
-	for _, existing := range bf.OneOfGroups {
-		if existing == g {
-			return
-		}
+	if slices.Contains(bf.OneOfGroups, g) {
+		return
 	}
 	bf.OneOfGroups = append(bf.OneOfGroups, g)
 }

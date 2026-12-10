@@ -1,5 +1,7 @@
 package builder
 
+import "slices"
+
 import "github.com/containeroo/tinyflags/internal/core"
 
 // flagMeta centralizes common flag metadata mutations used by both static and dynamic builders.
@@ -108,20 +110,16 @@ func (m *flagMeta) maskFn(fn func(any) any) { m.bf.MaskFn = fn }
 
 // appendBaseFlagUnique appends target unless flags already contains that exact flag.
 func appendBaseFlagUnique(flags []*core.BaseFlag, target *core.BaseFlag) []*core.BaseFlag {
-	for _, flag := range flags {
-		if flag == target {
-			return flags
-		}
+	if slices.Contains(flags, target) {
+		return flags
 	}
 	return append(flags, target)
 }
 
 // appendOneOfGroupUnique appends target unless groups already contains that exact group.
 func appendOneOfGroupUnique(groups []*core.OneOfGroupGroup, target *core.OneOfGroupGroup) []*core.OneOfGroupGroup {
-	for _, group := range groups {
-		if group == target {
-			return groups
-		}
+	if slices.Contains(groups, target) {
+		return groups
 	}
 	return append(groups, target)
 }

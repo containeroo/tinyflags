@@ -85,12 +85,12 @@ func BenchmarkUsageRendering(b *testing.B) {
 	fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
 	fs.EnvPrefix("APP")
 	fs.Description("Benchmark usage output for many flags and help annotations.")
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		fs.String(fmt.Sprintf("name-%d", i), "default", "test flag").Section("Static")
 	}
 	http := fs.DynamicGroup("http")
 	http.Description("Dynamic HTTP targets.")
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		http.String(fmt.Sprintf("field-%d", i), "", "dynamic field")
 	}
 

@@ -349,8 +349,8 @@ func recordOrigin(p *parser, name, key string) {
 
 // splitFlagArg separates a flag name from an optional equals-delimited value.
 func splitFlagArg(s string) (name, val string, hasVal bool) {
-	if i := strings.Index(s, "="); i >= 0 {
-		return s[:i], s[i+1:], true
+	if before, after, ok := strings.Cut(s, "="); ok {
+		return before, after, true
 	}
 	return s, "", false
 }

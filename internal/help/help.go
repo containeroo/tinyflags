@@ -16,7 +16,7 @@ func WrapText(s string, width int) string {
 	}
 
 	var out []string
-	for _, paragraph := range strings.Split(s, "\n") {
+	for paragraph := range strings.SplitSeq(s, "\n") {
 		if paragraph == "" {
 			out = append(out, "")
 			continue
@@ -291,7 +291,7 @@ func (l layout) writeIndented(w io.Writer, text string) {
 
 	prefix := strings.Repeat(" ", l.indent)
 	wrapped := WrapText(text, l.maxWidth-l.indent)
-	for _, line := range strings.Split(wrapped, "\n") {
+	for line := range strings.SplitSeq(wrapped, "\n") {
 		if line == "" {
 			fmt.Fprintln(w) // nolint:errcheck
 			continue

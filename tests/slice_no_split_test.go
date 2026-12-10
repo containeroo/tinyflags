@@ -71,7 +71,7 @@ func TestCustomDynamicSliceNoSplit(t *testing.T) {
 		func(raw string) ([]int, error) {
 			inputs = append(inputs, raw)
 			var out []int
-			for _, part := range strings.Split(raw, ",") {
+			for part := range strings.SplitSeq(raw, ",") {
 				codes, err := parseStatusCodes(part)
 				if err != nil {
 					return nil, err
