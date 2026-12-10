@@ -9,6 +9,8 @@ import (
 // resetParseState clears positional args and resets parse lifecycles.
 func (f *FlagSet) resetParseState() {
 	f.positional = nil
+	f.dashDashIndex = 0
+	f.dashDashSeen = false
 	clear(f.valueOrigins)
 	f.visitParseLifecycles(func(lifecycle core.ParseLifecycle) {
 		lifecycle.ResetParseState()

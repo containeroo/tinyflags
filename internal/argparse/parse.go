@@ -16,6 +16,7 @@ type Config struct {
 	LookupDynamicFlag func(string, string) (core.DynamicValue, string, error) // Resolves a dynamic flag and its ID.
 	HandleUnknownFlag func(string) error                                      // Handles an unknown flag when one is encountered.
 	RecordOrigin      func(name, key string)                                  // Records the source key that set a flag.
+	RecordDashDash    func(index int)                                         // Records the positional index where the literal tail starts.
 }
 
 // stateFn consumes parser input and returns the next state.
@@ -92,6 +93,9 @@ func stateStart(p *parser) stateFn {
 
 	switch {
 	case arg == "--":
+		if p.config.RecordDashDash != nil {
+			p.config.RecordDashDash(len(p.out))
+		}
 		p.out = append(p.out, p.args[p.index:]...)
 		p.index = len(p.args)
 		return nil

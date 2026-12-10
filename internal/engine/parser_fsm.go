@@ -17,6 +17,10 @@ func runArgParserFSM(fs *FlagSet, args []string) ([]string, error) {
 		LookupShortFlag:   fs.lookupShortFlag,
 		LookupDynamicFlag: fs.lookupDynamicFlag,
 		HandleUnknownFlag: fs.unknownFlag,
+		RecordDashDash: func(index int) {
+			fs.dashDashIndex = index
+			fs.dashDashSeen = true
+		},
 		RecordOrigin: func(name, key string) {
 			fs.recordOrigin(name, ValueSourceFlag, key)
 		},

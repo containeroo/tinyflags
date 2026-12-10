@@ -182,6 +182,13 @@ func (c *Command) Parse(args []string) error {
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 
+		if arg == "--" {
+			for _, literal := range args[i:] {
+				state.append(current.FlagSet, literal)
+			}
+			break
+		}
+
 		if arg == "--help" || arg == "-h" {
 			state.helpTarget = current
 			continue
@@ -197,7 +204,7 @@ func (c *Command) Parse(args []string) error {
 			continue
 		}
 
-		if strings.HasPrefix(arg, "--") && arg != "--" {
+		if strings.HasPrefix(arg, "--") {
 			owner, flag := current.resolveLongArg(arg)
 			if owner == nil || flag == nil {
 				state.append(ownerOrCurrent(owner, current), arg)

@@ -64,6 +64,7 @@ Flags:
 | `ExactPositional(n int)`                                     | Enforce exactly `n` positional arguments.                                                                        |
 | `MaxPositional(n int)`                                       | Enforce at most `n` positional arguments.                                                                        |
 | `NoPositional()`                                             | Reject all positional arguments.                                                                                 |
+| `DashDashIndex() (int, bool)`                                | Report the positional index of the literal tail before finalization and whether `--` was seen.                   |
 | `RequirePositional(n int)`                                   | Deprecated compatibility alias for `MinPositional(n)`.                                                           |
 | `SetPositionalValidate(func(string) error)`                  | Validate each positional argument.                                                                               |
 | `SetPositionalFinalize(func(string) string)`                 | Transform each positional argument.                                                                              |

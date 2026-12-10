@@ -8,6 +8,47 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestDashDashIndex(t *testing.T) {
+	t.Parallel()
+
+	fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
+	require.NoError(t, fs.Parse([]string{"input.txt", "--"}))
+	index, seen := fs.DashDashIndex()
+	require.True(t, seen)
+	require.Equal(t, 1, index)
+
+	require.NoError(t, fs.Parse([]string{"input.txt"}))
+	_, seen = fs.DashDashIndex()
+	require.False(t, seen)
+
+	require.NoError(t, fs.Parse([]string{"--", "-v"}))
+	index, seen = fs.DashDashIndex()
+	require.True(t, seen)
+	require.Zero(t, index)
+	require.Equal(t, []string{"-v"}, fs.Args())
+}
+
+func TestCommandDashDashLiteralTail(t *testing.T) {
+	t.Parallel()
+
+	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
+	app.Version("1.0")
+	wrapper := app.Command("wrap", "Wrap a command")
+	wrapper.Command("nested", "Nested command")
+	tail := []string{"nested", "--help", "-h", "--version", "-v", "--", "tail"}
+	args := append([]string{"wrap", "input.txt", "--"}, tail...)
+	require.NoError(t, app.Parse(args))
+	require.Same(t, wrapper, app.SelectedCommand())
+	index, seen := wrapper.DashDashIndex()
+	require.True(t, seen)
+	require.Equal(t, 1, index)
+	require.Equal(t, tail, wrapper.Args()[index:])
+
+	require.NoError(t, app.Parse([]string{"--", "wrap"}))
+	require.Same(t, app, app.SelectedCommand())
+	require.Equal(t, []string{"wrap"}, app.Args())
+}
+
 func TestCommandRoutingRegressionCases(t *testing.T) {
 	t.Parallel()
 

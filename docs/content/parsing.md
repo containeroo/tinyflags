@@ -40,6 +40,14 @@ The same methods are available on `Command` and return the command for fluent ch
 
 After parsing, `fs.Args()` returns the remaining arguments and `fs.Arg(i)` returns a value and a presence boolean. Use `SetPositionalValidate` and `SetPositionalFinalize` to validate and normalize each positional argument.
 
+## End of options
+
+The first standalone `--` ends flag parsing and subcommand selection. The current command receives every following token as a positional argument, including flag-like tokens, subcommand names, and any additional `--`.
+
+For `app wrap input.txt -- curl -v http://localhost:69420`, the selected `wrap` command's `Args()` contains `input.txt`, `curl`, `-v`, and the URL. `wrap.DashDashIndex()` returns `(1, true)`, so `wrap.Args()[1:]` gives the literal tail. A trailing `--` still reports `true`, with the index at the end of the positional arguments. Without a separator, the method reports `false`.
+
+The index is measured before positional finalizers run. If a collection finalizer changes the argument order or count, the original index may no longer identify the boundary in `Args()`.
+
 ## Positional validation and finalization
 
 Both `FlagSet` and `Command` expose four optional hooks:
@@ -51,22 +59,11 @@ Both `FlagSet` and `Command` expose four optional hooks:
 | `SetPositionalValidateAll` | `func([]string) error`             |
 | `SetPositionalFinalizeAll` | `func([]string) ([]string, error)` |
 
-After checking the input count, tinyflags validates each argument, finalizes each
-argument, validates the entire resulting slice, and finally replaces it with the
-result of the collection finalizer. Cross-flag validators run afterwards and can
-read the finalized values through `Args()` and `Arg(i)`.
+After checking the input count, tinyflags validates each argument, finalizes each argument, validates the entire resulting slice, and finally replaces it with the result of the collection finalizer. Cross-flag validators run afterwards and can read the finalized values through `Args()` and `Arg(i)`.
 
-The collection hooks run once per participating flag set, even when there are no
-positional arguments. They receive a copy of the current slice (which may be nil).
-The validator cannot change the stored arguments by editing its slice. A finalizer
-may return fewer or more values, including nil. Its result is stored only on success;
-any callback error aborts parsing and is handled by the configured error mode.
-Count constraints are not rechecked against the finalizer's output. Passing nil
-removes a hook; setting a hook again replaces the previous one. Help and version
-requests skip the hooks. Command scopes retain their own positional arguments.
+The collection hooks run once per participating flag set, even when there are no positional arguments. They receive a copy of the current slice (which may be nil). The validator cannot change the stored arguments by editing its slice. A finalizer may return fewer or more values, including nil. Its result is stored only on success; any callback error aborts parsing and is handled by the configured error mode. Count constraints are not rechecked against the finalizer's output. Passing nil removes a hook; setting a hook again replaces the previous one. Help and version requests skip the hooks. Command scopes retain their own positional arguments.
 
-For example, normalize and deduplicate IP addresses while preserving input order
-using the standard library's `net/netip` package:
+For example, normalize and deduplicate IP addresses while preserving input order using the standard library's `net/netip` package:
 
 ```go
 command := tinyflags.NewCommand("app", tinyflags.ContinueOnError)

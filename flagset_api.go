@@ -98,6 +98,11 @@ func (f *FlagSet) RequirePositional(n int) { f.impl.MinPositional(n) }
 // Args returns all leftover positional arguments.
 func (f *FlagSet) Args() []string { return f.impl.Args() }
 
+// DashDashIndex returns the position where arguments after "--" start and whether "--" was seen.
+// The index is measured before positional finalizers run. For a subcommand,
+// call this on the selected command, alongside Args.
+func (f *FlagSet) DashDashIndex() (int, bool) { return f.impl.DashDashIndex() }
+
 // Arg returns the i-th positional argument and whether it exists.
 func (f *FlagSet) Arg(i int) (string, bool) { return f.impl.Arg(i) }
 

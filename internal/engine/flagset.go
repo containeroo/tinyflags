@@ -22,6 +22,8 @@ type FlagSet struct {
 	oneOfGroup            []*core.OneOfGroupGroup          // All oneOfGroup groups
 	allOrNoneGroup        []*core.AllOrNoneGroup           // All all-or-none groups
 	positional            []string                         // Remaining non-flag arguments
+	dashDashIndex         int                              // Positional index where the literal tail starts.
+	dashDashSeen          bool                             // Whether parsing encountered the separator.
 	minPositional         int                              // Minimum positional argument count
 	maxPositional         int                              // Maximum positional argument count
 	maxPositionalSet      bool                             // Whether a maximum positional argument count is configured
@@ -278,6 +280,9 @@ func (f *FlagSet) MaxPositional(n int) {
 
 // Args returns the parsed positional arguments.
 func (f *FlagSet) Args() []string { return f.positional }
+
+// DashDashIndex returns the original positional boundary and whether the separator was seen.
+func (f *FlagSet) DashDashIndex() (int, bool) { return f.dashDashIndex, f.dashDashSeen }
 
 // Arg returns the positional argument at index i.
 func (f *FlagSet) Arg(i int) (string, bool) {
