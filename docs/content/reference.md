@@ -94,6 +94,9 @@ Flags:
 - `NotBlank()` — rejects empty or whitespace-only strings.
 - `MinLength(min)` / `MaxLength(max)` / `ExactLength(n)` / `LengthBetween(min, max)` — reusable string byte-length validators.
 - `Optional(validator)` — skips a wrapped validator when the value is the zero value for its type.
+- `Unique[T]()` — rejects duplicate comparable slice elements using Go equality.
+- `MinItems[T](min)` / `MaxItems[T](max)` / `ExactItems[T](n)` / `ItemsBetween[T](min, max)` — reusable slice item-count validators.
+- `AllOf(validators...)` — combines validators of the same input type and returns the first error.
 - `Override` / `Overrides` — one reporting value together with its `ValueOrigin`, and the map of all explicit overrides.
 - `ValueOrigin` — exact provenance (`Source` plus the winning flag or environment key); its `String()` method returns labels such as `Flag · -p` and `Environment · APP_HOST`.
 - `ValueSourceDefault` / `ValueSourceFlag` / `ValueSourceEnvironment` — source kinds stored in `ValueOrigin.Source`.
