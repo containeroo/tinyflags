@@ -94,6 +94,21 @@ tags := fs.StringSlice("tag", nil, "Tags").TrimSpace().Value()
 
 `--tag=api,web --tag=worker` produces `[]string{"api", "web", "worker"}`. Use `Delimiter(";")` for a different separator, or `NoSplit()` to keep each occurrence intact.
 
+### Typed enum slices
+
+Use `tinyflags.EnumSlice` or `tinyflags.EnumSliceVar` to bind a list of defined string or integer enum values. Both enforce the supplied choices per element, use the configured slice delimiter, trim whitespace by default, and support the usual slice builder methods and collection hooks.
+
+```go
+type Role string
+const (
+    Server Role = "server"
+    Worker Role = "worker"
+)
+roles := tinyflags.EnumSlice(fs, "roles", []Role{Server, Worker}, "Roles", Server, Worker).Value()
+```
+
+`--roles=server,worker` and repeated `--roles` flags both produce typed `[]Role` values. Use `EnumSliceVar` to bind an existing field directly.
+
 ## Boolean flags and counters
 
 Use `.Strict()` on a boolean flag to require an explicit value, for example `--silent=true` or `--silent=false`. Ordinary boolean flags accept `--debug` (implicit `true`), `--debug=true`, and `--debug=false`. Explicit values are parsed and validated, and override environment values even when they equal the default. The same syntax applies to dynamic boolean flags. A counter increments each time its flag is supplied.

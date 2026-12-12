@@ -9,6 +9,7 @@ import (
 	"github.com/containeroo/tinyflags/internal/dynamic"
 	"github.com/containeroo/tinyflags/internal/engine"
 	"github.com/containeroo/tinyflags/internal/scalar"
+	"github.com/containeroo/tinyflags/internal/slice"
 )
 
 type enumValue interface {
@@ -47,6 +48,26 @@ func EnumVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, 
 // Only values listed in allowed are accepted.
 func Enum[T enumValue](f *FlagSet, name string, def T, usage string, allowed ...T) *scalar.ScalarFlag[T] {
 	return EnumVar(f, new(T), name, def, usage, allowed...)
+}
+
+// EnumSliceVar defines a typed enum slice bound to ptr and restricts its elements to allowed values.
+func EnumSliceVar[T enumValue](f *FlagSet, ptr *[]T, name string, def []T, usage string, allowed ...T) *slice.SliceFlag[T] {
+	return engine.RegisterStaticSlice(
+		f.impl,
+		ptr,
+		name,
+		usage,
+		def,
+		parseEnumValue[T],
+		formatEnumValue[T],
+		f.DefaultDelimiter(),
+		true,
+	).Choices(allowed...)
+}
+
+// EnumSlice defines a typed enum slice and returns its handle.
+func EnumSlice[T enumValue](f *FlagSet, name string, def []T, usage string, allowed ...T) *slice.SliceFlag[T] {
+	return EnumSliceVar(f, new([]T), name, def, usage, allowed...)
 }
 
 // DynamicEnum defines a typed enum flag on a dynamic group.
