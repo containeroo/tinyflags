@@ -89,26 +89,7 @@ fs.StringVar(&cfg.Host, "host", "localhost", "Listen host")
 
 ## Slice flags
 
-```go
-tags := fs.StringSlice("tag", nil, "Tags").TrimSpace().Value()
-```
-
-`--tag=api,web --tag=worker` produces `[]string{"api", "web", "worker"}`. Use `Delimiter(";")` for a different separator, or `NoSplit()` to keep each occurrence intact.
-
-### Typed enum slices
-
-Use `tinyflags.EnumSlice` or `tinyflags.EnumSliceVar` to bind a list of defined string or integer enum values. Both enforce the supplied choices per element, use the configured slice delimiter, trim whitespace by default, and support the usual slice builder methods and collection hooks.
-
-```go
-type Role string
-const (
-    Server Role = "server"
-    Worker Role = "worker"
-)
-roles := tinyflags.EnumSlice(fs, "roles", []Role{Server, Worker}, "Roles", Server, Worker).Value()
-```
-
-`--roles=server,worker` and repeated `--roles` flags both produce typed `[]Role` values. Use `EnumSliceVar` to bind an existing field directly.
+See [Slice flags](slices.md) for repeated values, delimiters and enum slices.
 
 ## Boolean flags and counters
 
@@ -134,23 +115,4 @@ fmt.Printf("debug: %t (set: %v)\n", enabled, set)
 
 ## Secret flags
 
-Use `Secret` or `SecretVar` on a flag set or command for passwords, tokens and other sensitive strings.
-
-```go
-token := tf.Secret("token", tinyflags.Secret{}, "API token").
-    Required().
-    NotBlank().
-    Validate(tinyflags.ExactLength(32)).
-    Value()
-
-// Explicitly reveal the value only where it is needed.
-request.Header.Set("Authorization", "Bearer "+token.Reveal())
-```
-
-`tinyflags.NewSecret` wraps a string outside flag parsing. `Reveal` returns the original string, `IsZero` checks whether it is empty, and `IsBlank` checks whether it is empty or whitespace-only.
-
-Ordinary formatting, structured logging, JSON, YAML and text marshaling return `[REDACTED]`, including for empty secrets. Help defaults and override reports are also redacted; custom override masks cannot bypass this protection. String validators and finalizers receive the original value. Validator errors are replaced with a generic error to prevent accidental disclosure. `Required` checks presence, while `NotEmpty` and `NotBlank` check content.
-
-Use `.StringMaskFn(func(string) string)` on a secret flag or `.WithStringMaskFn(func(string) string)` on a standalone secret to customize formatting, logging and serialization. Passing nil restores default redaction. Help and override reporting remain fully redacted. Custom masks receive the original value and must not disclose sensitive data.
-
-Redaction is not encryption or a security boundary. Reflection, unexported nested fields, memory inspection, explicitly revealed values, command-line arguments and application callbacks may expose secrets. Redacted serialization is for reporting, not persistence or round-trip decoding. Secret flags are currently supported for static flags, including persistent command flags, not dynamic groups or slices.
+See [Secret flags](secrets.md) for secret values, validation and custom masks.

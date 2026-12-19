@@ -42,16 +42,31 @@ In short, tinyflags aims to reduce flag boilerplate while keeping the parser pre
 
 ## Documentation
 
-- [Getting started](getting-started.md): install tinyflags and parse your first CLI.
-- [Flags and types](flags.md): scalars, slices, enums and fluent flag builders.
-- [Commands](commands.md): nested subcommands, global flags and typed runners.
-- [Parsing and positional arguments](parsing.md): precedence, positional constraints and parse errors.
-- [Environment variables](environment.md): automatic and explicit bindings.
-- [Dynamic flags](dynamic-flags.md): instance-scoped configuration and custom slices.
-- [Validation and finalization](validation.md): reusable validators and value transformations.
-- [Flag groups](groups.md): mutually exclusive and require-together options.
-- [Value provenance](overrides.md): inspect explicit overrides and mask secrets.
-- [Help and API reference](reference.md): help layout and API tables.
-- [Examples](examples.md): runnable examples in the repository.
+Start with [Getting started](getting-started.md) to parse your first CLI.
+
+### Defining flags
+
+- [Flags and types](flags.md)
+- [Slice flags](slices.md)
+- [Secret flags](secrets.md)
+- [Flag groups](groups.md)
+- [Dynamic flags](dynamic-flags.md)
+
+### Parsing and configuration
+
+- [Parsing arguments](parsing.md)
+- [Commands and subcommands](commands.md)
+- [Environment variables](environment.md)
+- [Overrides and value origins](overrides.md)
+
+### Validation
+
+- [Validation and finalization](validation.md)
+- [Validator reference](validators.md)
+
+### Reference and examples
+
+- [API reference](reference.md)
+- [Examples](examples.md)
 
 [Source on GitHub](https://github.com/containeroo/tinyflags) · [Go API reference](https://pkg.go.dev/github.com/containeroo/tinyflags) · [Releases](https://github.com/containeroo/tinyflags/releases)

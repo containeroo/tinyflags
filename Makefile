@@ -25,7 +25,7 @@ KUMBUKA_CLI_ASSET ?= kumbuka-cli_{version}_{os}_{arch}.tar.gz
 include bin/dev-tools.mk
 
 ## Documentation Configuration
-SITE_CONFIG ?= docs/site.toml
+SITE_CONFIG ?= docs/site.yaml
 SITE_PORT ?= 8000
 SITE_URL ?= http://127.0.0.1:$(SITE_PORT)/
 BUILD_ARGS ?=

@@ -1,0 +1,39 @@
+site_name: tinyflags
+site_url: https://containeroo.github.io/tinyflags/
+source_dir: docs/content
+output_dir: docs/site
+language: en
+navigation_style: sidebar
+navigation_density: compact
+sidebar_width: 300
+footer: tinyflags · Documentation built with Kumbuka
+external_links:
+- label: Repository
+  url: https://github.com/containeroo/tinyflags
+  icon: github-simple
+  description: GitHub
+  hover_text: '{{label}} | {{description}}'
+- label: Go API
+  url: https://pkg.go.dev/github.com/containeroo/tinyflags
+  description: Package reference
+  hover_text: '{{label}} | {{description}}'
+nav:
+- Home: index.md
+- Getting started: getting-started.md
+- Defining flags:
+  - Flags and types: flags.md
+  - Slice flags: slices.md
+  - Secret flags: secrets.md
+  - Flag groups: groups.md
+  - Dynamic flags: dynamic-flags.md
+- Parsing and configuration:
+  - Parsing arguments: parsing.md
+  - Commands and subcommands: commands.md
+  - Environment variables: environment.md
+  - Overrides and value origins: overrides.md
+- Validation:
+  - Validation and finalization: validation.md
+  - Validator reference: validators.md
+- Reference and examples:
+  - API reference: reference.md
+  - Examples: examples.md
