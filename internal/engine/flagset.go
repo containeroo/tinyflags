@@ -447,7 +447,9 @@ func (f *FlagSet) overrideValues() map[string]any {
 			continue
 		}
 		val := fl.Value.Get()
-		if fl.MaskFn != nil {
+		if fl.Sensitive {
+			val = fl.Value.Default()
+		} else if fl.MaskFn != nil {
 			val = fl.MaskFn(val)
 		}
 		out[fl.Name] = val

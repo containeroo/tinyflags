@@ -4,6 +4,9 @@ import "strings"
 
 // AllowedValues returns the explicit or implied allowed values for help output.
 func (f *BaseFlag) AllowedValues() []string {
+	if f.Sensitive {
+		return nil
+	}
 	if len(f.Allowed) > 0 {
 		out := make([]string, len(f.Allowed))
 		copy(out, f.Allowed)

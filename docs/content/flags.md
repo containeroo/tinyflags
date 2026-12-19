@@ -11,6 +11,7 @@
 | `float32`            | `Float32`, `Float32Var`                  | `Float32Slice`, `Float32SliceVar`   |
 | `float64`            | `Float64`, `Float64Var`                  | `Float64Slice`, `Float64SliceVar`   |
 | `string`             | `String`, `StringVar`, `Enum`, `EnumVar` | `StringSlice`, `StringSliceVar`     |
+| `tinyflags.Secret`   | `Secret`, `SecretVar`                    | —                                   |
 | Counter (`int`)      | `Counter`, `CounterVar`                  | —                                   |
 | `time.Duration`      | `Duration`, `DurationVar`                | `DurationSlice`, `DurationSliceVar` |
 | `time.Time`          | `Time`, `TimeVar`                        | `TimeSlice`, `TimeSliceVar`         |
@@ -130,3 +131,26 @@ noDebug := fs.Bool("no-debug", false, "Disable debug").Short("n").OneOfGroup("de
 enabled, set := tinyflags.FirstChanged(false, debug, noDebug)
 fmt.Printf("debug: %t (set: %v)\n", enabled, set)
 ```
+
+## Secret flags
+
+Use `Secret` or `SecretVar` on a flag set or command for passwords, tokens and other sensitive strings.
+
+```go
+token := tf.Secret("token", tinyflags.Secret{}, "API token").
+    Required().
+    NotBlank().
+    Validate(tinyflags.ExactLength(32)).
+    Value()
+
+// Explicitly reveal the value only where it is needed.
+request.Header.Set("Authorization", "Bearer "+token.Reveal())
+```
+
+`tinyflags.NewSecret` wraps a string outside flag parsing. `Reveal` returns the original string, `IsZero` checks whether it is empty, and `IsBlank` checks whether it is empty or whitespace-only.
+
+Ordinary formatting, structured logging, JSON, YAML and text marshaling return `[REDACTED]`, including for empty secrets. Help defaults and override reports are also redacted; custom override masks cannot bypass this protection. String validators and finalizers receive the original value. Validator errors are replaced with a generic error to prevent accidental disclosure. `Required` checks presence, while `NotEmpty` and `NotBlank` check content.
+
+Use `.StringMaskFn(func(string) string)` on a secret flag or `.WithStringMaskFn(func(string) string)` on a standalone secret to customize formatting, logging and serialization. Passing nil restores default redaction. Help and override reporting remain fully redacted. Custom masks receive the original value and must not disclose sensitive data.
+
+Redaction is not encryption or a security boundary. Reflection, unexported nested fields, memory inspection, explicitly revealed values, command-line arguments and application callbacks may expose secrets. Redacted serialization is for reporting, not persistence or round-trip decoding. Secret flags are currently supported for static flags, including persistent command flags, not dynamic groups or slices.

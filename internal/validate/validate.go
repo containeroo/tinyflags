@@ -237,6 +237,10 @@ func isBlank(value any) bool {
 		return false
 	}
 
+	if blank, ok := value.(interface{ IsBlank() bool }); ok {
+		return blank.IsBlank()
+	}
+
 	v := reflect.ValueOf(value)
 	return v.Kind() == reflect.String && strings.TrimSpace(v.String()) == ""
 }

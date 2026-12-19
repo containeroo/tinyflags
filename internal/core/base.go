@@ -6,6 +6,7 @@ type BaseFlag struct {
 	Short        string             // Short alias (single letter, e.g. "v").
 	Usage        string             // Brief description shown in help.
 	Value        Value              // Underlying value handler (scalar, slice, or dynamic).
+	Sensitive    bool               // Prevents disclosure through override reporting.
 	Hidden       bool               // If true, omit from help.
 	DisableEnv   bool               // If true, disallow ENV lookup.
 	EnvKey       string             // Custom environment variable (overrides derived key).
