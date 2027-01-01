@@ -65,6 +65,9 @@ func wrapCommandBuilder(builder any) commandBuilder {
 	if typ.Kind() != reflect.Func {
 		panic(fmt.Sprintf("tinyflags: command builder must be a function, got %T", builder))
 	}
+	if value.IsNil() {
+		panic("tinyflags: command builder cannot be nil")
+	}
 	if typ.NumIn() != 0 {
 		panic("tinyflags: command builder must not accept arguments")
 	}
@@ -98,7 +101,7 @@ func wrapCommandBuilder(builder any) commandBuilder {
 // wrapCommandRunner validates one handler plus bound arguments and adapts them to a runnable builder.
 func wrapCommandRunner(handler any, bindings ...any) commandBuilder {
 	value := reflect.ValueOf(handler)
-	if !value.IsValid() {
+	if !value.IsValid() || (value.Kind() == reflect.Func && value.IsNil()) {
 		panic("tinyflags: command handler cannot be nil")
 	}
 
@@ -210,7 +213,7 @@ func resolveRunBinding(binding any, paramType reflect.Type) (reflect.Value, erro
 	if value.Type().AssignableTo(paramType) {
 		return freezeRunBindingValue(value), nil
 	}
-	if value.Type().ConvertibleTo(paramType) {
+	if value.CanConvert(paramType) {
 		return freezeRunBindingValue(value.Convert(paramType)), nil
 	}
 
