@@ -39,3 +39,5 @@ nav:
   - Examples: examples.md
 
   - Architecture: architecture.md
+
+  - Migration guide: migration.md
