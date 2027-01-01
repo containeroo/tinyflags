@@ -57,17 +57,17 @@ execution order and an IP-address deduplication example.
 
 ## Typed execution
 
-Register a handler with `Run(handler, bindings...)` or a runner factory with `BuildCommand(builder)`. `ParseRunner` parses the command tree and returns the selected runner; the caller then executes it with a context.
+Use `RunFunc` when the command runs immediately after parsing. Read flag pointers inside the handler. The next `Command.Parse` or `ParseRunner` on the same tree expires the previous handler, even if that parse fails.
 
 ```go
 app := tinyflags.NewCommand("app", tinyflags.ContinueOnError).RequireCommand()
 serve := app.Command("serve", "Run the server").NoPositional()
 port := serve.Int("port", 8080, "Listen port").Value()
 
-serve.Run(func(ctx context.Context, port int) error {
-    fmt.Println(port)
+serve.RunFunc(func(ctx context.Context) error {
+    fmt.Println(*port)
     return ctx.Err()
-}, port)
+})
 
 runner, err := app.ParseRunner(os.Args[1:])
 if err != nil {
@@ -93,17 +93,20 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 | `WriteHelp(w io.Writer)`                                       | Write rendered help for the selected command when available, otherwise the receiver.  |
 | `Parse(args)`                                                  | Parse flags and select the active command.                                            |
 | `SelectedCommand()`                                            | Return the selected leaf command from the last parse.                                 |
-| `Run(handler, bindings...)` / `BuildCommand(builder)`          | Register execution for a command.                                                     |
-| `ParseRunner(args)`                    | Parse and build the selected runnable.                                                |
+| `RunFunc(fn)` | Register a typed handler that reads the current flags. |
+| `Build(fn)` | Create a runner after parsing succeeds. |
+| `Run(handler, bindings...)` | Bind parsed arguments to a handler using reflection. |
+| `BuildCommand(builder)` | Accept a factory returning a concrete runner with an optional error. |
+| `ParseRunner(args)` | Parse and build the selected runner. |
 
-## Register a typed handler
+## Keeping a runner across parses
 
-`RunFunc` accepts a `func(context.Context) error`. Read flags inside the handler so it sees the parsed values. The compiler checks the call to `serve`.
+Use `Build` when you need to keep several configurations. Copy values in the factory. The example assumes that `server` implements `Run(context.Context) error`.
 
 ```go
-cmd := app.Command("serve", "Start the server")
-port := cmd.Int("port", 8080, "Listen port").Value()
-cmd.RunFunc(func(ctx context.Context) error {
-    return serve(ctx, *port)
+serve.Build(func() (tinyflags.Runner, error) {
+    return &server{port: *port}, nil
 })
 ```
+
+A factory owns its snapshot. Clone slices and maps if later changes must stay private. The reflective `Run` adapter copies the top level of slice and map bindings when it builds the runner. Nested references remain shared.
