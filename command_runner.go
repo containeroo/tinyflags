@@ -44,7 +44,7 @@ func (c *Command) ParseRunner(args []string) (Runner, error) {
 	if err != nil {
 		return nil, err
 	}
-	if runner == nil {
+	if runner == nil || isNilBuilderResult(reflect.ValueOf(runner)) {
 		return nil, fmt.Errorf("tinyflags: command builder returned a nil Runner")
 	}
 	return runner, nil
@@ -93,7 +93,7 @@ func wrapCommandBuilder(builder any) commandBuilder {
 		if len(results) == 2 && !results[1].IsZero() {
 			return nil, results[1].Interface().(error)
 		}
-		if isNilBuilderResult(results[0]) {
+		if results[0].Kind() == reflect.Interface && results[0].IsNil() {
 			return nil, fmt.Errorf("tinyflags: command builder returned a nil Runner")
 		}
 
@@ -175,11 +175,19 @@ type commandHandlerRunner struct {
 func (r commandHandlerRunner) Run(ctx context.Context) error {
 	callArgs := make([]reflect.Value, 0, len(r.args)+1)
 	if r.spec.injectContext {
-		callArgs = append(callArgs, reflect.ValueOf(ctx))
+		value := reflect.ValueOf(ctx)
+		if !value.IsValid() || !value.Type().AssignableTo(r.handler.Type().In(0)) {
+			return fmt.Errorf("tinyflags: context %T cannot satisfy %s", ctx, r.handler.Type().In(0))
+		}
+		callArgs = append(callArgs, value)
 	}
 	callArgs = append(callArgs, r.args...)
 
-	results := r.handler.Call(callArgs)
+	call := r.handler.Call
+	if r.handler.Type().IsVariadic() {
+		call = r.handler.CallSlice
+	}
+	results := call(callArgs)
 	if !r.spec.returnsError || len(results) == 0 || results[0].IsZero() {
 		return nil
 	}

@@ -34,7 +34,7 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 | `NotBlank()`                | string values | Reject explicitly set empty or whitespace-only strings.                                                    |
 | `HideRequired()`            | all flags     | Hide the "(Required)" suffix from help.                                                                    |
 | `Hidden()`                  | all flags     | Omit this flag from generated help output.                                                                 |
-| `Deprecated(reason string)` | all flags     | Show `(deprecated: reason)` in help. Parsing still accepts the flag.                                                  |
+| `Deprecated(reason string)` | all flags     | Show `(deprecated: reason)` in help. Parsing still accepts the flag.                                       |
 | `OneOfGroup(group string)`  | all flags     | Assign to a named mutual-exclusion group. Parsing errors if more than one in group set.                    |
 | `HelpOneOfGroups(names...)` | all flags     | Override which one-of groups for this flag are shown in help output.                                       |
 | `AllOrNone(group string)`   | all flags     | Assign to a named require-together group. All or none in group must be set.                                |
@@ -44,7 +44,7 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 | `Placeholder(text string)`  | all flags     | Customize the `<VALUE>` placeholder in help.                                                               |
 | `Allowed(vals ...string)`   | all flags     | Advertise allowed values in help; use `Choices` to enforce them.                                           |
 | `HideAllowed()`             | all flags     | Hide the allowed values from help.                                                                         |
-| `Requires(names ...string)` | all flags     | Require the listed flags when this flag is set. Dynamic dependencies use the same instance ID.                                                                   |
+| `Requires(names ...string)` | all flags     | Require the listed flags when this flag is set. Dynamic dependencies use the same instance ID.             |
 | `HideRequires()`            | all flags     | Hide the “(Requires)” suffix from help.                                                                    |
 | `OverriddenValueMaskFn(fn)` | all flags     | Provide a mask function used by `Overrides()` and its `Values()` projection.                               |
 | `Value() *T`                | static only   | Return the pointer to the parsed value (after `Parse`).                                                    |

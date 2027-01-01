@@ -17,12 +17,12 @@ request.Header.Set("Authorization", "Bearer "+token.Reveal())
 
 ## What gets displayed
 
-| Operation | Default | With a custom string mask |
-| --- | --- | --- |
-| Go formatting and structured logging | `[REDACTED]` | Mask output |
-| JSON, YAML and text marshaling | `[REDACTED]` | Mask output |
-| Help defaults and override reports | `[REDACTED]` | `[REDACTED]` |
-| `Reveal()` | Original string | Original string |
+| Operation                            | Default         | With a custom string mask |
+| ------------------------------------ | --------------- | ------------------------- |
+| Go formatting and structured logging | `[REDACTED]`    | Mask output               |
+| JSON, YAML and text marshaling       | `[REDACTED]`    | Mask output               |
+| Help defaults and override reports   | `[REDACTED]`    | `[REDACTED]`              |
+| `Reveal()`                           | Original string | Original string           |
 
 Set `StringMaskFn` on a flag or call `WithStringMaskFn` on a standalone secret. The callback receives the original string. Its return value can appear in logs and serialized data. Pass `nil` to restore default redaction.
 

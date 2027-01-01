@@ -2,10 +2,10 @@
 
 ## Updating existing applications
 
-| Previous API | Replacement |
-| --- | --- |
-| `tinyflags.Runnable` | `tinyflags.Runner` |
-| `cmd.ParseRunnable(args)` | `cmd.ParseRunner(args)` |
+| Previous API                                                                           | Replacement                                                          |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `tinyflags.Runnable`                                                                   | `tinyflags.Runner`                                                   |
+| `cmd.ParseRunnable(args)`                                                              | `cmd.ParseRunner(args)`                                              |
 | Reassigning `IsHelpRequested`, `IsVersionRequested`, `RequestHelp` or `RequestVersion` | Call the functions directly. Put custom behavior in a local wrapper. |
 
 Existing `Run` and `BuildCommand` registrations still work. Use [typed execution](commands.md#typed-execution) for new commands. A `RunFunc` runner expires when the tree is parsed again. Use `Build` to keep a snapshot.

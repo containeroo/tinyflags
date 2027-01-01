@@ -24,6 +24,7 @@ fs.String("token", "", "API token").Env("TOKEN")
 ```
 
 Dynamic flags do not use bare keys; dynamic env lookup requires `EnvPrefix(...)` so instance discovery stays bounded.
+
 ## Precedence
 
 A command-line value wins, including an explicitly empty string. For an unset static flag, tinyflags reads its explicit `Env` key or the derived key, then tries `EnvAliases` from left to right. Empty environment values are skipped. The first nonempty value wins. If it fails validation, tinyflags reports the error or keeps the default when `IgnoreInvalidEnv(true)` is set. It does not try another key.

@@ -93,11 +93,11 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 | `WriteHelp(w io.Writer)`                                       | Write rendered help for the selected command when available, otherwise the receiver.  |
 | `Parse(args)`                                                  | Parse flags and select the active command.                                            |
 | `SelectedCommand()`                                            | Return the selected leaf command from the last parse.                                 |
-| `RunFunc(fn)` | Register a typed handler that reads the current flags. |
-| `Build(fn)` | Create a runner after parsing succeeds. |
-| `Run(handler, bindings...)` | Bind parsed arguments to a handler using reflection. |
-| `BuildCommand(builder)` | Accept a factory returning a concrete runner with an optional error. |
-| `ParseRunner(args)` | Parse and build the selected runner. |
+| `RunFunc(fn)`                                                  | Register a typed handler that reads the current flags.                                |
+| `Build(fn)`                                                    | Create a runner after parsing succeeds.                                               |
+| `Run(handler, bindings...)`                                    | Bind parsed arguments to a handler using reflection.                                  |
+| `BuildCommand(builder)`                                        | Accept a factory returning a concrete runner with an optional error.                  |
+| `ParseRunner(args)`                                            | Parse and build the selected runner.                                                  |
 
 ## Keeping a runner across parses
 
