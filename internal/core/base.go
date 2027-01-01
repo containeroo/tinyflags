@@ -2,6 +2,7 @@ package core
 
 // BaseFlag holds metadata for a single flag.
 type BaseFlag struct {
+	RequiredIf   func() bool        // Predicate evaluated after flags and environment values are loaded.
 	EnvAliases   []string           // Fallback environment keys in priority order.
 	Aliases      []string           // Alternate long names for the same static flag.
 	Name         string             // Long name (e.g. "verbose").

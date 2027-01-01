@@ -10,7 +10,10 @@ func (f *BaseFlag) IsChanged() bool {
 
 // MissingRequired reports whether a required flag is currently unset.
 func (f *BaseFlag) MissingRequired() bool {
-	return f != nil && f.Required && !f.IsChanged()
+	if f == nil || f.IsChanged() {
+		return false
+	}
+	return f.Required || (f.RequiredIf != nil && f.RequiredIf())
 }
 
 // LookupEnvKey returns the environment key to check and whether env loading applies.

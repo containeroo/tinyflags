@@ -177,3 +177,12 @@ func (s *StaticFlag[T, Self]) EnvAliases(keys ...string) Self {
 	s.meta.bf.EnvAliases = append(s.meta.bf.EnvAliases, keys...)
 	return s.self
 }
+
+// RequiredIf requires an explicit value when condition returns true.
+func (s *StaticFlag[T, Self]) RequiredIf(condition func() bool) Self {
+	if condition == nil {
+		panic("tinyflags: nil RequiredIf condition")
+	}
+	s.meta.bf.RequiredIf = condition
+	return s.self
+}
