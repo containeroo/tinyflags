@@ -10,8 +10,8 @@ import (
 )
 
 // CheckRequirements ensures all flag dependencies are satisfied.
-func CheckRequirements(flags map[string]*core.BaseFlag) error {
-	for _, fl := range flags {
+func CheckRequirements(flags map[string]*core.BaseFlag, order []*core.BaseFlag) error {
+	for _, fl := range order {
 		req, missing := fl.FirstMissingRequirement(flags)
 		if missing {
 			return fmt.Errorf("--%s requires --%s", fl.Name, req)
@@ -21,7 +21,7 @@ func CheckRequirements(flags map[string]*core.BaseFlag) error {
 }
 
 // CheckRequired ensures all required static flags were set.
-func CheckRequired(flags map[string]*core.BaseFlag) error {
+func CheckRequired(flags []*core.BaseFlag) error {
 	for _, fl := range flags {
 		if fl.MissingRequired() {
 			return fmt.Errorf("flag --%s is required", fl.Name)
@@ -31,7 +31,7 @@ func CheckRequired(flags map[string]*core.BaseFlag) error {
 }
 
 // CheckNotEmpty ensures explicitly set static flags do not contain an empty value.
-func CheckNotEmpty(flags map[string]*core.BaseFlag) error {
+func CheckNotEmpty(flags []*core.BaseFlag) error {
 	for _, fl := range flags {
 		if fl == nil || !fl.NotEmpty || !fl.IsChanged() {
 			continue
@@ -57,7 +57,9 @@ func CheckRequiredDynamic(groups []*dynamic.Group) error {
 		}
 
 		for _, id := range ids {
-			for field, item := range items {
+			for _, flag := range g.Flags() {
+				field := flag.Name
+				item := items[field]
 				bf := item.Flag
 				if bf == nil || !bf.Required {
 					continue
@@ -75,7 +77,9 @@ func CheckRequiredDynamic(groups []*dynamic.Group) error {
 func CheckNotEmptyDynamic(groups []*dynamic.Group) error {
 	for _, g := range groups {
 		for _, id := range g.Instances() {
-			for field, item := range g.Items() {
+			for _, flag := range g.Flags() {
+				field := flag.Name
+				item := g.Items()[field]
 				if item.Flag == nil || !item.Flag.NotEmpty {
 					continue
 				}
@@ -90,7 +94,7 @@ func CheckNotEmptyDynamic(groups []*dynamic.Group) error {
 }
 
 // CheckNotBlank ensures explicitly set static string flags are not whitespace-only.
-func CheckNotBlank(flags map[string]*core.BaseFlag) error {
+func CheckNotBlank(flags []*core.BaseFlag) error {
 	for _, fl := range flags {
 		if fl == nil || !fl.NotBlank || !fl.IsChanged() {
 			continue
@@ -106,7 +110,9 @@ func CheckNotBlank(flags map[string]*core.BaseFlag) error {
 func CheckNotBlankDynamic(groups []*dynamic.Group) error {
 	for _, group := range groups {
 		for _, id := range group.Instances() {
-			for field, item := range group.Items() {
+			for _, flag := range group.Flags() {
+				field := flag.Name
+				item := group.Items()[field]
 				if item.Flag == nil || !item.Flag.NotBlank {
 					continue
 				}

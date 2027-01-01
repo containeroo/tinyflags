@@ -26,15 +26,16 @@ func (f *FlagSet) applyDefaultFinalizers() {
 
 // visitParseLifecycles visits every registered parse lifecycle value.
 func (f *FlagSet) visitParseLifecycles(visit func(core.ParseLifecycle)) {
-	for _, fl := range f.staticFlagsMap {
+	for _, fl := range f.staticFlagsOrder {
 		lifecycle, ok := fl.Value.(core.ParseLifecycle)
 		if ok {
 			visit(lifecycle)
 		}
 	}
 
-	for _, group := range f.dynamicGroups() {
-		for _, item := range group.Items() {
+	for _, group := range f.dynamicGroupsOrder {
+		for _, flag := range group.Flags() {
+			item := group.Items()[flag.Name]
 			lifecycle, ok := item.Value.(core.ParseLifecycle)
 			if ok {
 				visit(lifecycle)

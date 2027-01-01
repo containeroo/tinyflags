@@ -8,27 +8,27 @@ import (
 
 // checkRequirements ensures all flag dependencies are satisfied.
 func (f *FlagSet) checkRequirements() error {
-	return validate.CheckRequirements(f.staticFlagsMap)
+	return validate.CheckRequirements(f.staticFlagsMap, f.staticFlagsOrder)
 }
 
 // checkNotEmpty ensures explicitly set static flags contain a non-empty value.
 func (f *FlagSet) checkNotEmpty() error {
-	return validate.CheckNotEmpty(f.staticFlagsMap)
+	return validate.CheckNotEmpty(f.staticFlagsOrder)
 }
 
 // checkNotEmptyDynamic ensures explicitly set dynamic flags contain a non-empty value.
 func (f *FlagSet) checkNotEmptyDynamic() error {
-	return validate.CheckNotEmptyDynamic(f.dynamicGroups())
+	return validate.CheckNotEmptyDynamic(f.dynamicGroupsOrder)
 }
 
 // checkNotBlank ensures explicitly set static string flags are not blank.
 func (f *FlagSet) checkNotBlank() error {
-	return validate.CheckNotBlank(f.staticFlagsMap)
+	return validate.CheckNotBlank(f.staticFlagsOrder)
 }
 
 // checkNotBlankDynamic ensures explicitly set dynamic string flags are not blank.
 func (f *FlagSet) checkNotBlankDynamic() error {
-	return validate.CheckNotBlankDynamic(f.dynamicGroups())
+	return validate.CheckNotBlankDynamic(f.dynamicGroupsOrder)
 }
 
 // checkPositionals validates and finalizes individual arguments, then the entire slice.
@@ -94,16 +94,16 @@ func (f *FlagSet) finalizePositionals() error {
 
 // checkRequired ensures all required flags were set.
 func (f *FlagSet) checkRequired() error {
-	return validate.CheckRequired(f.staticFlagsMap)
+	return validate.CheckRequired(f.staticFlagsOrder)
 }
 
 // checkRequiredDynamic ensures all required dynamic flags are set for each
 // existing instance of every dynamic group. Errors use --group.id.flag format.
 func (f *FlagSet) checkRequiredDynamic() error {
-	return validate.CheckRequiredDynamic(f.dynamicGroups())
+	return validate.CheckRequiredDynamic(f.dynamicGroupsOrder)
 }
 
 // checkDynamicOneOfGroups validates field choices independently for each active instance.
 func (f *FlagSet) checkDynamicOneOfGroups() error {
-	return validate.CheckDynamicOneOfGroups(f.dynamicGroups())
+	return validate.CheckDynamicOneOfGroups(f.dynamicGroupsOrder)
 }

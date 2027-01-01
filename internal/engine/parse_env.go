@@ -18,7 +18,7 @@ func (f *FlagSet) parseEnv() error {
 
 // parseStaticEnv loads unset static flags from exact or derived environment keys.
 func (f *FlagSet) parseStaticEnv() error {
-	for _, fl := range f.staticFlagsMap {
+	for _, fl := range f.staticFlagsOrder {
 		envKey, ok := fl.LookupEnvKey(f.effectiveEnvPrefix(), f.envKeyFunc)
 		if !ok {
 			continue
