@@ -34,7 +34,7 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 | `NotBlank()`                | string values | Reject explicitly set empty or whitespace-only strings.                                                    |
 | `HideRequired()`            | all flags     | Hide the "(Required)" suffix from help.                                                                    |
 | `Hidden()`                  | all flags     | Omit this flag from generated help output.                                                                 |
-| `Deprecated(reason string)` | all flags     | Mark flag deprecated; includes `DEPRECATED` note in help.                                                  |
+| `Deprecated(reason string)` | all flags     | Show `(deprecated: reason)` in help. Parsing still accepts the flag.                                                  |
 | `OneOfGroup(group string)`  | all flags     | Assign to a named mutual-exclusion group. Parsing errors if more than one in group set.                    |
 | `HelpOneOfGroups(names...)` | all flags     | Override which one-of groups for this flag are shown in help output.                                       |
 | `AllOrNone(group string)`   | all flags     | Assign to a named require-together group. All or none in group must be set.                                |
