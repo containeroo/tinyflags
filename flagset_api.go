@@ -46,7 +46,7 @@ func (f *FlagSet) VersionText(s string) { f.impl.VersionText(s) }
 func (f *FlagSet) EnvPrefix(s string) { f.impl.EnvPrefix(s) }
 
 // SetEnvKeyFunc sets a function to derive env keys from prefix+flag name.
-func (f *FlagSet) SetEnvKeyFunc(fn engine.EnvKeyFunc) { f.impl.SetEnvKeyFunc(fn) }
+func (f *FlagSet) SetEnvKeyFunc(fn EnvKeyFunc) { f.impl.SetEnvKeyFunc(fn) }
 
 // EnvKeyForFlag derives the env key for a flag.
 func (f *FlagSet) EnvKeyForFlag(name string) string { return f.impl.EnvKeyForFlag(name) }
@@ -56,7 +56,7 @@ func (f *FlagSet) EnvKeyForFlag(name string) string { return f.impl.EnvKeyForFla
 // - applies the given replacer to the flag name
 // - joins prefix + "_" + transformed name
 // - upper-cases the result (if upper is true)
-func (f *FlagSet) NewReplacerEnvKeyFunc(replacer *strings.Replacer, upper bool) engine.EnvKeyFunc {
+func (f *FlagSet) NewReplacerEnvKeyFunc(replacer *strings.Replacer, upper bool) EnvKeyFunc {
 	return engine.NewReplacerEnvKeyFunc(replacer, upper)
 }
 
@@ -134,3 +134,6 @@ func (f *FlagSet) Overrides() Overrides { return f.impl.Overrides() }
 // Origin returns the exact input that supplied name in the most recent parse.
 // Unoverridden values report the default origin.
 func (f *FlagSet) Origin(name string) ValueOrigin { return f.impl.Origin(name) }
+
+// EnvKeyFunc derives a static flag's environment key from its prefix and name.
+type EnvKeyFunc = engine.EnvKeyFunc
