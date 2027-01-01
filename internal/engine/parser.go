@@ -1,9 +1,5 @@
 package engine
 
-import (
-	"strings"
-)
-
 // Parse parses CLI arguments, env vars, built-in help/version, and validations.
 func (f *FlagSet) Parse(args []string) error {
 	f.maybeAddBuiltinFlags()
@@ -37,12 +33,7 @@ func (f *FlagSet) Parse(args []string) error {
 // builtinRequest returns the requested built-in help or version response, if any.
 func (f *FlagSet) builtinRequest() error {
 	if f.enableHelp && f.showHelp != nil && *f.showHelp {
-		var buf strings.Builder
-		previousOutput := f.Output()
-		f.SetOutput(&buf)
-		defer f.SetOutput(previousOutput)
-		f.Usage()
-		return &HelpRequested{Message: buf.String()}
+		return &HelpRequested{Message: f.RenderHelpText()}
 	}
 	if f.enableVer && f.showVersion != nil && *f.showVersion {
 		return &VersionRequested{Version: f.versionString}
