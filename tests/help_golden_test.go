@@ -3,6 +3,7 @@ package tinyflags_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/containeroo/tinyflags"
@@ -63,4 +64,12 @@ func assertGolden(t *testing.T, relativePath string, actual string) {
 	expectedBytes, err := os.ReadFile(path)
 	require.NoError(t, err)
 	require.Equal(t, string(expectedBytes), actual)
+}
+
+func TestHelpOutputGolden_Command(t *testing.T) {
+	t.Parallel()
+	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
+	app.String("host", "localhost", "Server host").Alias("address")
+	app.Command("serve", "Start the server")
+	assertGolden(t, "testdata/help_command.golden", strings.TrimSuffix(app.HelpText(), "\n"))
 }

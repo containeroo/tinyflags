@@ -1,0 +1,7 @@
+Usage: app [flags] <command>
+Flags:
+        --host HOST  Server host (default: localhost) (aliases: --address)
+    -h, --help       Show help
+
+Commands:
+  serve  Start the server
