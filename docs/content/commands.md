@@ -94,4 +94,4 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 | `Parse(args)`                                                  | Parse flags and select the active command.                                            |
 | `SelectedCommand()`                                            | Return the selected leaf command from the last parse.                                 |
 | `Run(handler, bindings...)` / `BuildCommand(builder)`          | Register execution for a command.                                                     |
-| `ParseRunner(args)` / `ParseRunnable(args)`                    | Parse and build the selected runnable.                                                |
+| `ParseRunner(args)`                    | Parse and build the selected runnable.                                                |

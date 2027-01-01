@@ -7,9 +7,9 @@ import (
 )
 
 var (
-	runnableType = reflect.TypeFor[Runnable]()
-	contextType  = reflect.TypeFor[context.Context]()
-	errorType    = reflect.TypeFor[error]()
+	runnerType  = reflect.TypeFor[Runner]()
+	contextType = reflect.TypeFor[context.Context]()
+	errorType   = reflect.TypeFor[error]()
 )
 
 // wrapCommandBuilder validates one builder function and adapts it to the internal runner shape.
@@ -27,27 +27,27 @@ func wrapCommandBuilder(builder any) commandBuilder {
 		panic("tinyflags: command builder must not accept arguments")
 	}
 	if typ.NumOut() < 1 || typ.NumOut() > 2 {
-		panic("tinyflags: command builder must return Runnable or (Runnable, error)")
+		panic("tinyflags: command builder must return Runner or (Runner, error)")
 	}
-	if !typ.Out(0).Implements(runnableType) {
-		panic(fmt.Sprintf("tinyflags: command builder must return a Runnable, got %s", typ.Out(0)))
+	if !typ.Out(0).Implements(runnerType) {
+		panic(fmt.Sprintf("tinyflags: command builder must return a Runner, got %s", typ.Out(0)))
 	}
 	if typ.NumOut() == 2 && !typ.Out(1).Implements(errorType) {
 		panic(fmt.Sprintf("tinyflags: command builder second return must be an error, got %s", typ.Out(1)))
 	}
 
-	return func() (Runnable, error) {
+	return func() (Runner, error) {
 		results := value.Call(nil)
 		if len(results) == 2 && !results[1].IsZero() {
 			return nil, results[1].Interface().(error)
 		}
 		if isNilBuilderResult(results[0]) {
-			return nil, fmt.Errorf("tinyflags: command builder returned a nil Runnable")
+			return nil, fmt.Errorf("tinyflags: command builder returned a nil Runner")
 		}
 
-		runner, ok := results[0].Interface().(Runnable)
+		runner, ok := results[0].Interface().(Runner)
 		if !ok {
-			return nil, fmt.Errorf("tinyflags: command builder returned %T, which does not implement Runnable", results[0].Interface())
+			return nil, fmt.Errorf("tinyflags: command builder returned %T, which does not implement Runner", results[0].Interface())
 		}
 		return runner, nil
 	}
@@ -61,7 +61,7 @@ func wrapCommandRunner(handler any, bindings ...any) commandBuilder {
 	}
 
 	spec := parseRunHandler(value.Type())
-	return func() (Runnable, error) {
+	return func() (Runner, error) {
 		args, err := resolveRunBindings(spec, bindings)
 		if err != nil {
 			return nil, err
@@ -112,7 +112,7 @@ func parseRunHandler(handlerType reflect.Type) runHandlerSpec {
 	return spec
 }
 
-// commandHandlerRunner adapts one reflected handler to the Runnable interface.
+// commandHandlerRunner adapts one reflected handler to the Runner interface.
 type commandHandlerRunner struct {
 	handler reflect.Value   // Reflected command handler to invoke.
 	args    []reflect.Value // Parsed and frozen handler arguments.

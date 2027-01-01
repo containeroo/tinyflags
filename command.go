@@ -10,13 +10,10 @@ import (
 	"github.com/containeroo/tinyflags/internal/core"
 )
 
-// Runnable represents a parsed command that can execute with cancellation support.
-type Runnable interface {
+// Runner represents a parsed command that can execute with cancellation support.
+type Runner interface {
 	Run(context.Context) error
 }
-
-// Runner is the preferred name for one parsed command executor.
-type Runner = Runnable
 
 // Command represents a command or subcommand with local and persistent flags.
 type Command struct {
@@ -34,7 +31,7 @@ type Command struct {
 	builder      commandBuilder      // Factory that builds this command's runner.
 }
 
-type commandBuilder func() (Runnable, error)
+type commandBuilder func() (Runner, error)
 
 // NewCommand creates a new root command.
 func NewCommand(name string, handling ErrorHandling) *Command {
@@ -260,11 +257,6 @@ func (c *Command) Parse(args []string) error {
 		return errors.Join(errs...)
 	}
 	return nil
-}
-
-// ParseRunnable parses args and builds the runnable for the selected command.
-func (c *Command) ParseRunnable(args []string) (Runnable, error) {
-	return c.ParseRunner(args)
 }
 
 // ParseRunner parses args and builds the runner for the selected command.
