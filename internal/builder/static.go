@@ -186,3 +186,9 @@ func (s *StaticFlag[T, Self]) RequiredIf(condition func() bool) Self {
 	s.meta.bf.RequiredIf = condition
 	return s.self
 }
+
+// ConflictsWith rejects flags supplied together, including explicit zero values.
+func (s *StaticFlag[T, Self]) ConflictsWith(names ...string) Self {
+	s.meta.bf.Conflicts = append(s.meta.bf.Conflicts, names...)
+	return s.self
+}

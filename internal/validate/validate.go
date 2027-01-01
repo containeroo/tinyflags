@@ -12,6 +12,17 @@ import (
 // CheckRequirements ensures all flag dependencies are satisfied.
 func CheckRequirements(flags map[string]*core.BaseFlag, order []*core.BaseFlag) error {
 	for _, fl := range order {
+		if !fl.IsChanged() {
+			continue
+		}
+		for _, other := range fl.Conflicts {
+			if flags[other] == nil {
+				return fmt.Errorf("--%s references unknown flag --%s", fl.Name, other)
+			}
+			if flags[other].IsChanged() {
+				return fmt.Errorf("--%s conflicts with --%s", fl.Name, other)
+			}
+		}
 		req, missing := fl.FirstMissingRequirement(flags)
 		if missing {
 			return fmt.Errorf("--%s requires --%s", fl.Name, req)

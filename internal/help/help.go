@@ -91,6 +91,9 @@ func buildFlagDescriptionPrefix(flag *core.BaseFlag) string {
 		}
 	}
 
+	if len(flag.Conflicts) > 0 {
+		desc += " (conflicts with: " + strings.Join(flag.Conflicts, ", ") + ")"
+	}
 	if !flag.HideRequires && len(flag.Requires) > 0 {
 		desc += " (requires: " + strings.Join(flag.Requires, ", ") + ")"
 	}
