@@ -2,8 +2,10 @@ package tinyflags
 
 import (
 	"errors"
-	"github.com/containeroo/tinyflags/internal/core"
 	"strings"
+
+	"github.com/containeroo/tinyflags/internal/argparse"
+	"github.com/containeroo/tinyflags/internal/core"
 )
 
 // Parse selects a command path and parses matching local and persistent flags.
@@ -40,28 +42,21 @@ func (c *Command) Parse(args []string) error {
 		}
 
 		if strings.HasPrefix(arg, "--") {
-			owner, flag := current.resolveLongArg(arg)
-			if owner == nil || flag == nil {
-				state.append(ownerOrCurrent(owner, current), arg)
-				continue
+			name, _, inline := argparse.SplitLong(arg)
+			owner, flag := current.resolveLongArg(name)
+			if owner == nil {
+				owner = current.FlagSet
 			}
-
 			state.append(owner, arg)
-			// Route the following token with the same owner when the flag consumes a value.
-			if !strings.Contains(arg, "=") && flagConsumesValue(flag) && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
-				i++
-				state.append(owner, args[i])
+			if !inline && argparse.TakesValue(flag) {
+				state.appendValue(owner, args, &i)
 			}
 			continue
 		}
-
 		if strings.HasPrefix(arg, "-") && arg != "-" {
-			consumed := current.routeShortArgs(arg, args, &i, &state)
-			if consumed {
-				continue
-			}
+			current.routeShortArgs(arg[1:], args, &i, &state)
+			continue
 		}
-
 		state.append(current.FlagSet, arg)
 	}
 
@@ -166,21 +161,17 @@ func (c *Command) availableFlagSets() []*FlagSet {
 }
 
 // resolveLongArg finds which flag set owns a long-form flag token.
-func (c *Command) resolveLongArg(arg string) (*FlagSet, *core.BaseFlag) {
-	name := strings.TrimPrefix(arg, "--")
-	if eq := strings.Index(name, "="); eq >= 0 {
-		name = name[:eq]
-	}
-	parts := strings.Split(name, ".")
-
+func (c *Command) resolveLongArg(name string) (*FlagSet, *core.BaseFlag) {
+	group, _, field, dynamic := argparse.SplitDynamic(name)
 	for _, fs := range c.availableFlagSets() {
-		if fl := fs.impl.LookupFlag(name); fl != nil {
-			return fs, fl
-		}
-		if len(parts) == 3 {
-			if fl := lookupDynamicFlag(fs, parts[0], parts[2]); fl != nil {
+		if dynamic {
+			if fl := lookupDynamicFlag(fs, group, field); fl != nil {
 				return fs, fl
 			}
+			continue
+		}
+		if fl := fs.impl.LookupFlag(name); fl != nil {
+			return fs, fl
 		}
 	}
 	return nil, nil
@@ -199,51 +190,27 @@ func (c *Command) resolveShortFlag(short string) (*FlagSet, *core.BaseFlag) {
 }
 
 // routeShortArgs routes grouped short options to the owning flag sets.
-func (c *Command) routeShortArgs(arg string, args []string, i *int, state *commandParseState) bool {
-	shorts := strings.TrimPrefix(arg, "-")
-	if shorts == "" {
-		return false
-	}
-
-	for idx := 0; idx < len(shorts); idx++ {
-		short := string(shorts[idx])
-		owner, fl := c.resolveShortFlag(short)
-		if owner == nil || fl == nil {
-			state.append(c.FlagSet, arg)
-			return true
+func (c *Command) routeShortArgs(group string, args []string, i *int, state *commandParseState) {
+	for len(group) > 0 {
+		owner, fl := c.resolveShortFlag(group[:1])
+		if owner == nil {
+			owner = c.FlagSet
 		}
-
-		if flagConsumesValue(fl) {
-			if idx < len(shorts)-1 {
-				state.append(owner, "-"+short+shorts[idx+1:])
-				return true
-			}
-			state.append(owner, "-"+short)
-			if *i+1 < len(args) && !strings.HasPrefix(args[*i+1], "-") {
-				*i++
-				state.append(owner, args[*i])
-			}
-			return true
+		option, rest := argparse.SplitShort(group, fl)
+		state.append(owner, "-"+option)
+		if len(option) == 1 && argparse.TakesValue(fl) {
+			state.appendValue(owner, args, i)
 		}
-
-		state.append(owner, "-"+short)
+		group = rest
 	}
-
-	return true
 }
 
-// flagConsumesValue reports whether a flag expects a following value token.
-func flagConsumesValue(fl *core.BaseFlag) bool {
-	if fl == nil || fl.Value == nil {
-		return false
+// appendValue keeps a separate value in the same scope as its flag.
+func (s *commandParseState) appendValue(owner *FlagSet, args []string, i *int) {
+	if value, ok := argparse.ValueAt(args, *i+1); ok {
+		*i++
+		s.append(owner, value)
 	}
-	if _, ok := fl.Value.(core.Incrementable); ok {
-		return false
-	}
-	if b, ok := fl.Value.(core.StrictBool); ok && !b.IsStrictBool() {
-		return false
-	}
-	return true
 }
 
 // lookupDynamicFlag resolves a dynamic field inside one dynamic group.
@@ -255,12 +222,4 @@ func lookupDynamicFlag(fs *FlagSet, groupName, field string) *core.BaseFlag {
 		return group.LookupFlag(field)
 	}
 	return nil
-}
-
-// ownerOrCurrent falls back to the current command's local flag set when unset.
-func ownerOrCurrent(owner *FlagSet, current *Command) *FlagSet {
-	if owner != nil {
-		return owner
-	}
-	return current.FlagSet
 }

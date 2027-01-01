@@ -2,7 +2,6 @@ package engine
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/containeroo/tinyflags/internal/argparse"
 	"github.com/containeroo/tinyflags/internal/core"
@@ -44,12 +43,10 @@ func (f *FlagSet) lookupShortFlag(short string) *core.BaseFlag {
 
 // lookupDynamicFlag resolves a group.ID.field token to its dynamic value and ID.
 func (f *FlagSet) lookupDynamicFlag(name string, raw string) (core.DynamicValue, string, error) {
-	parts := strings.Split(name, ".")
-	if len(parts) != 3 {
+	groupName, id, field, valid := argparse.SplitDynamic(name)
+	if !valid {
 		return nil, "", fmt.Errorf("invalid dynamic flag: --%s", name)
 	}
-	groupName, id, field := parts[0], parts[1], parts[2]
-
 	group, ok := f.dynamicGroupsMap[groupName]
 	if !ok {
 		return nil, "", fmt.Errorf("unknown dynamic group %q in flag %s", groupName, raw)

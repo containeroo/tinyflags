@@ -52,15 +52,6 @@ func (p *parser) next() (arg string, ok bool) {
 	return arg, ok
 }
 
-// peek returns the next input argument without consuming it.
-func (p *parser) peek() (arg string, ok bool) {
-	if p.index < len(p.args) {
-		arg = p.args[p.index]
-		ok = true
-	}
-	return arg, ok
-}
-
 // run advances the state machine until input is exhausted or parsing fails.
 func (p *parser) run() error {
 	state := stateStart
@@ -125,11 +116,10 @@ func handleUnknown(p *parser, name string) stateFn {
 // stateLong parses one long flag token.
 func stateLong(arg string) stateFn {
 	return func(p *parser) stateFn {
-		nameval := strings.TrimPrefix(arg, "--")
-		name, val, hasVal := splitFlagArg(nameval)
-
+		name, val, hasVal := SplitLong(arg)
+		_, _, _, dynamic := SplitDynamic(name)
 		switch {
-		case isDynamicFlag(name):
+		case dynamic:
 			return handleDynamic(name, val, hasVal, arg)
 		case p.config.LookupStaticFlag(name) != nil:
 			return handleStatic(name, val, hasVal)
@@ -174,8 +164,8 @@ func handleDynamic(name, val string, hasVal bool, raw string) stateFn {
 
 // handleDynamicValue consumes and sets a separate value for a dynamic flag.
 func handleDynamicValue(p *parser, item core.DynamicValue, id, name string) bool {
-	next, ok := p.peek()
-	if !ok || strings.HasPrefix(next, "-") {
+	next, ok := ValueAt(p.args, p.index)
+	if !ok {
 		p.err = fmt.Errorf("missing value for flag --%s", name)
 		return false
 	}
@@ -224,9 +214,11 @@ func stateShort(arg string) stateFn {
 	return func(p *parser) stateFn {
 		shorts := strings.TrimPrefix(arg, "-")
 
-		for i := 0; i < len(shorts); i++ {
-			char := string(shorts[i])
+		for len(shorts) > 0 {
+			char := shorts[:1]
 			flag := p.config.LookupShortFlag(char)
+			option, rest := SplitShort(shorts, flag)
+			shorts = rest
 			if flag == nil {
 				if next := handleUnknown(p, "-"+char); next == nil {
 					return nil
@@ -244,14 +236,7 @@ func stateShort(arg string) stateFn {
 				}
 				continue
 			}
-			if handled := tryShortCombined(p, flag, i, shorts, char); handled {
-				if p.err == nil {
-					recordOrigin(p, flag.Name, "-"+char)
-				}
-				break
-			}
-
-			p.err = tryShortValue(p, flag, char)
+			p.err = tryShortValue(p, flag, option)
 			if p.err == nil {
 				recordOrigin(p, flag.Name, "-"+char)
 			}
@@ -292,20 +277,10 @@ func tryCounter(p *parser, flag *core.BaseFlag) bool {
 	return false
 }
 
-// tryShortCombined treats the remainder of a short flag group as this flag's value.
-func tryShortCombined(p *parser, flag *core.BaseFlag, i int, shorts string, char string) bool {
-	if i < len(shorts)-1 {
-		val := shorts[i+1:]
-		p.err = trySet(flag.Value, val, "invalid value for flag -%s: %w", char)
-		return true
-	}
-	return false
-}
-
 // tryLongValue consumes the following token as a long flag's value.
 func tryLongValue(p *parser, flag *core.BaseFlag, name string) bool {
-	next, ok := p.peek()
-	if !ok || strings.HasPrefix(next, "-") {
+	next, ok := ValueAt(p.args, p.index)
+	if !ok {
 		return false
 	}
 
@@ -314,10 +289,14 @@ func tryLongValue(p *parser, flag *core.BaseFlag, name string) bool {
 	return true
 }
 
-// tryShortValue consumes the following token as a short flag's value.
-func tryShortValue(p *parser, flag *core.BaseFlag, short string) error {
-	next, ok := p.peek()
-	if !ok || strings.HasPrefix(next, "-") {
+// tryShortValue accepts either an attached value or a separate token.
+func tryShortValue(p *parser, flag *core.BaseFlag, option string) error {
+	short := option[:1]
+	if len(option) > 1 {
+		return trySet(flag.Value, option[1:], "invalid value for flag -%s: %w", short)
+	}
+	next, ok := ValueAt(p.args, p.index)
+	if !ok {
 		return fmt.Errorf("missing value for flag -%s", flag.Short)
 	}
 	p.next()
@@ -345,17 +324,4 @@ func recordOrigin(p *parser, name, key string) {
 	if p.config.RecordOrigin != nil {
 		p.config.RecordOrigin(name, key)
 	}
-}
-
-// splitFlagArg separates a flag name from an optional equals-delimited value.
-func splitFlagArg(s string) (name, val string, hasVal bool) {
-	if before, after, ok := strings.Cut(s, "="); ok {
-		return before, after, true
-	}
-	return s, "", false
-}
-
-// isDynamicFlag reports whether name has the group.ID.field shape.
-func isDynamicFlag(name string) bool {
-	return len(strings.Split(name, ".")) == 3
 }
