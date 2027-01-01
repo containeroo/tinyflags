@@ -6,6 +6,48 @@ import (
 	"reflect"
 )
 
+// Runner represents a parsed command that can execute with cancellation support.
+type Runner interface {
+	Run(context.Context) error
+}
+
+// commandBuilder creates the selected runner after parsing.
+type commandBuilder func() (Runner, error)
+
+// BuildCommand registers a zero-argument builder that returns the runnable for this command.
+func (c *Command) BuildCommand(builder any) *Command {
+	c.setBuilder(wrapCommandBuilder(builder))
+	return c
+}
+
+// Run registers one handler function plus deferred flag-backed arguments for this command.
+func (c *Command) Run(handler any, bindings ...any) *Command {
+	c.setBuilder(wrapCommandRunner(handler, bindings...))
+	return c
+}
+
+// ParseRunner parses args and builds the runner for the selected command.
+func (c *Command) ParseRunner(args []string) (Runner, error) {
+	if err := c.Parse(args); err != nil {
+		return nil, err
+	}
+
+	selected := c.SelectedCommand()
+	if selected == nil {
+		return nil, fmt.Errorf("tinyflags: no command selected")
+	}
+	if selected.builder == nil {
+		return nil, fmt.Errorf("tinyflags: no command runner registered for command %q", selected.FullName())
+	}
+
+	return selected.builder()
+}
+
+// setBuilder stores the internal runner builder shared by all registration styles.
+func (c *Command) setBuilder(builder commandBuilder) {
+	c.builder = builder
+}
+
 var (
 	runnerType  = reflect.TypeFor[Runner]()
 	contextType = reflect.TypeFor[context.Context]()
