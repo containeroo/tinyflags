@@ -3,7 +3,7 @@ package builder
 import "github.com/containeroo/tinyflags/internal/core"
 
 type shortAliasRegistry interface {
-	ValidateShortAlias(alias string, target *core.BaseFlag)
+	RegisterShort(alias string, target *core.BaseFlag)
 }
 
 // StaticFlag provides common builder methods for scalar and slice flags.
@@ -28,7 +28,7 @@ func (b *StaticFlag[T, Self]) Short(s string) Self {
 		panic("Short: alias must be exactly one character")
 	}
 	if registry, ok := b.meta.registry.(shortAliasRegistry); ok {
-		registry.ValidateShortAlias(s, b.meta.bf)
+		registry.RegisterShort(s, b.meta.bf)
 	}
 	b.meta.bf.Short = s
 	return b.self

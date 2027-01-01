@@ -12,8 +12,8 @@ import (
 func runArgParserFSM(fs *FlagSet, args []string) ([]string, error) {
 	return argparse.Parse(argparse.Config{
 		ContinueOnError:   fs.errorHandling == ContinueOnError,
-		LookupStaticFlag:  fs.lookupStaticFlag,
-		LookupShortFlag:   fs.lookupShortFlag,
+		LookupStaticFlag:  fs.LookupFlag,
+		LookupShortFlag:   fs.LookupShort,
 		LookupDynamicFlag: fs.lookupDynamicFlag,
 		HandleUnknownFlag: fs.unknownFlag,
 		RecordDashDash: func(index int) {
@@ -24,21 +24,6 @@ func runArgParserFSM(fs *FlagSet, args []string) ([]string, error) {
 			fs.recordOrigin(name, ValueSourceFlag, key)
 		},
 	}, args)
-}
-
-// lookupStaticFlag resolves one registered long flag name.
-func (f *FlagSet) lookupStaticFlag(name string) *core.BaseFlag {
-	return f.staticFlagsMap[name]
-}
-
-// lookupShortFlag resolves one registered short flag name.
-func (f *FlagSet) lookupShortFlag(short string) *core.BaseFlag {
-	for _, fl := range f.staticFlagsMap {
-		if fl.Short == short {
-			return fl
-		}
-	}
-	return nil
 }
 
 // lookupDynamicFlag resolves a group.ID.field token to its dynamic value and ID.

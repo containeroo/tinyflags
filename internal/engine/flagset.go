@@ -17,10 +17,7 @@ import (
 type FlagSet struct {
 	name                  string                           // Application or command name (used in usage)
 	errorHandling         ErrorHandling                    // Behavior when parsing fails
-	staticFlagsMap        map[string]*core.BaseFlag        // All registered static flags by name
-	staticFlagsOrder      []*core.BaseFlag                 // Static flags in registration order
-	dynamicGroupsMap      map[string]*dynamic.Group        // All dynamic groups by name
-	dynamicGroupsOrder    []*dynamic.Group                 // Dynamic groups in registration order
+	registry                                               // Flag indexes and declaration order.
 	oneOfGroup            []*core.OneOfGroupGroup          // All oneOfGroup groups
 	allOrNoneGroup        []*core.AllOrNoneGroup           // All all-or-none groups
 	positional            []string                         // Remaining non-flag arguments
@@ -89,7 +86,7 @@ func NewFlagSet(name string, errorHandling ErrorHandling) *FlagSet {
 	fs := &FlagSet{
 		name:               name,
 		errorHandling:      errorHandling,
-		staticFlagsMap:     make(map[string]*core.BaseFlag),
+		registry:           newRegistry(),
 		valueOrigins:       make(map[string]ValueOrigin),
 		getEnv:             os.Getenv,
 		getEnvVars:         os.Environ,
@@ -391,53 +388,6 @@ func (f *FlagSet) SetNoteWidth(max int) { f.noteWidth = max }
 func (f *FlagSet) NoteWidth() int { return f.noteWidth }
 
 // --- Flag & Group Registration ---
-
-// RegisterFlag registers a static flag in the set.
-func (f *FlagSet) RegisterFlag(name string, bf *core.BaseFlag) {
-	if _, exists := f.staticFlagsMap[name]; exists {
-		panic("tinyflags: duplicate flag --" + name)
-	}
-	f.staticFlagsMap[name] = bf
-	f.staticFlagsOrder = append(f.staticFlagsOrder, bf)
-}
-
-// ValidateShortAlias rejects an alias already owned by another static flag.
-func (f *FlagSet) ValidateShortAlias(alias string, target *core.BaseFlag) {
-	for _, flag := range f.staticFlagsOrder {
-		if flag != target && flag.Short == alias {
-			panic("tinyflags: duplicate short flag -" + alias)
-		}
-	}
-}
-
-// LookupFlag returns a registered static flag by name.
-func (f *FlagSet) LookupFlag(name string) *core.BaseFlag {
-	return f.staticFlagsMap[name]
-}
-
-// OrderedStaticFlags returns static flags sorted by name.
-func (f *FlagSet) OrderedStaticFlags() []*core.BaseFlag {
-	all := make([]*core.BaseFlag, 0, len(f.staticFlagsMap))
-	for _, fl := range f.staticFlagsMap {
-		all = append(all, fl)
-	}
-	sort.Slice(all, func(i, j int) bool { return all[i].Name < all[j].Name })
-	return all
-}
-
-// DynamicGroup returns or creates a dynamic flag group.
-func (f *FlagSet) DynamicGroup(name string) *dynamic.Group {
-	if f.dynamicGroupsMap == nil {
-		f.dynamicGroupsMap = make(map[string]*dynamic.Group)
-	}
-	if g, ok := f.dynamicGroupsMap[name]; ok {
-		return g
-	}
-	g := dynamic.NewGroup(f, name)
-	f.dynamicGroupsMap[name] = g
-	f.dynamicGroupsOrder = append(f.dynamicGroupsOrder, g)
-	return g
-}
 
 // overrideValues returns masked values that changed during parsing.
 func (f *FlagSet) overrideValues() map[string]any {

@@ -167,7 +167,7 @@ func (c *Command) resolveLongArg(name string) (*FlagSet, *core.BaseFlag) {
 	group, _, field, dynamic := argparse.SplitDynamic(name)
 	for _, fs := range c.availableFlagSets() {
 		if dynamic {
-			if fl := lookupDynamicFlag(fs, group, field); fl != nil {
+			if fl := fs.impl.LookupDynamic(group, field); fl != nil {
 				return fs, fl
 			}
 			continue
@@ -182,10 +182,8 @@ func (c *Command) resolveLongArg(name string) (*FlagSet, *core.BaseFlag) {
 // resolveShortFlag finds which flag set owns a short-form flag token.
 func (c *Command) resolveShortFlag(short string) (*FlagSet, *core.BaseFlag) {
 	for _, fs := range c.availableFlagSets() {
-		for _, fl := range fs.impl.OrderedStaticFlags() {
-			if fl.Short == short {
-				return fs, fl
-			}
+		if fl := fs.impl.LookupShort(short); fl != nil {
+			return fs, fl
 		}
 	}
 	return nil, nil
@@ -213,15 +211,4 @@ func (s *commandParseState) appendValue(owner *FlagSet, args []string, i *int) {
 		*i++
 		s.append(owner, value)
 	}
-}
-
-// lookupDynamicFlag resolves a dynamic field inside one dynamic group.
-func lookupDynamicFlag(fs *FlagSet, groupName, field string) *core.BaseFlag {
-	for _, group := range fs.impl.DynamicGroups() {
-		if group.Name() != groupName {
-			continue
-		}
-		return group.LookupFlag(field)
-	}
-	return nil
 }
