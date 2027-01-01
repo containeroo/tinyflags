@@ -589,3 +589,13 @@ func (f *FlagSet) maybeAddBuiltinFlags() {
 		}
 	}
 }
+
+// BuiltinHelp reports whether the automatic help flag owns --help.
+func (f *FlagSet) BuiltinHelp() bool {
+	return f.enableHelp && (f.showHelp != nil || f.LookupFlag("help") == nil)
+}
+
+// BuiltinVersion reports whether --version requests the configured version.
+func (f *FlagSet) BuiltinVersion() bool {
+	return f.enableVer && f.versionString != "" && (f.showVersion != nil || f.LookupFlag("version") == nil)
+}

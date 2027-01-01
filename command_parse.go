@@ -26,11 +26,11 @@ func (c *Command) Parse(args []string) error {
 			break
 		}
 
-		if arg == "--help" || arg == "-h" {
+		if (arg == "--help" || arg == "-h") && current.impl.BuiltinHelp() {
 			state.helpTarget = current
 			continue
 		}
-		if arg == "--version" {
+		if arg == "--version" && c.impl.BuiltinVersion() {
 			state.versionRequested = true
 			continue
 		}
