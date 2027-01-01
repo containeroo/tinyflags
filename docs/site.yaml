@@ -37,3 +37,5 @@ nav:
 - Reference and examples:
   - API reference: reference.md
   - Examples: examples.md
+
+  - Architecture: architecture.md
