@@ -17,6 +17,12 @@ Additional behavior:
 - Automatic static env lookup requires `EnvPrefix(...)`; explicit static `.Env("KEY")` works without a prefix.
 - Dynamic env lookup requires `EnvPrefix(...)` and uses `PREFIX_GROUP_ID_FIELD` keys such as `MYAPP_HTTP_API_PORT`.
 
+## Reuse and concurrency
+
+Finish registration before parsing. A new parse resets the participating flag sets, including their destinations, positional arguments, origins and dynamic instances. A failed parse can leave partially assigned values. Only use results after a successful parse. Command routing can return help before it visits any flag set. Unselected subcommands can retain values from a previous invocation.
+
+A flag set and its command tree share mutable state. Serialize parsing, help rendering and access to bound values. For concurrent invocations, create separate trees with separate destinations or copy the configuration in a typed builder.
+
 ## Positional argument counts
 
 Count constraints are checked during command-line parsing, before environment loading and positional hooks. Help and version requests bypass the count checks.
