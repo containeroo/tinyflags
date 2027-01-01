@@ -2,6 +2,7 @@ package core
 
 // BaseFlag holds metadata for a single flag.
 type BaseFlag struct {
+	Aliases      []string           // Alternate long names for the same static flag.
 	Name         string             // Long name (e.g. "verbose").
 	Short        string             // Short alias (single letter, e.g. "v").
 	Usage        string             // Brief description shown in help.

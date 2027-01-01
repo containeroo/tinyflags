@@ -2,6 +2,7 @@ package engine
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/dynamic"
@@ -9,6 +10,7 @@ import (
 
 // registry keeps lookups independent of the order used to render help.
 type registry struct {
+	aliases            map[string]*core.BaseFlag // Alternate long names, excluded from iteration.
 	shortFlags         map[string]*core.BaseFlag // Single-letter options.
 	staticFlagsMap     map[string]*core.BaseFlag // All registered static flags by name
 	staticFlagsOrder   []*core.BaseFlag          // Static flags in registration order
@@ -23,7 +25,7 @@ func newRegistry() registry {
 
 // RegisterFlag registers a static flag in the set.
 func (f *registry) RegisterFlag(name string, bf *core.BaseFlag) {
-	if _, exists := f.staticFlagsMap[name]; exists {
+	if f.LookupFlag(name) != nil {
 		panic("tinyflags: duplicate flag --" + name)
 	}
 	f.staticFlagsMap[name] = bf
@@ -55,7 +57,10 @@ func (f *registry) LookupDynamic(group, field string) *core.BaseFlag {
 
 // LookupFlag returns a registered static flag by name.
 func (f *registry) LookupFlag(name string) *core.BaseFlag {
-	return f.staticFlagsMap[name]
+	if flag := f.staticFlagsMap[name]; flag != nil {
+		return flag
+	}
+	return f.aliases[name]
 }
 
 // OrderedStaticFlags returns static flags sorted by name.
@@ -80,4 +85,19 @@ func (f *FlagSet) DynamicGroup(name string) *dynamic.Group {
 	f.dynamicGroupsMap[name] = g
 	f.dynamicGroupsOrder = append(f.dynamicGroupsOrder, g)
 	return g
+}
+
+// RegisterAlias reserves an alternate long name without registering a second value.
+func (f *registry) RegisterAlias(name string, flag *core.BaseFlag) {
+	if name == "" || strings.HasPrefix(name, "-") || strings.ContainsAny(name, "= \t\n") || strings.Count(name, ".") == 2 || name == "help" || name == "version" {
+		panic("tinyflags: invalid flag alias " + name)
+	}
+	if f.LookupFlag(name) != nil {
+		panic("tinyflags: duplicate flag --" + name)
+	}
+	if f.aliases == nil {
+		f.aliases = make(map[string]*core.BaseFlag)
+	}
+	f.aliases[name] = flag
+	flag.Aliases = append(flag.Aliases, name)
 }

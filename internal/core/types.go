@@ -3,6 +3,7 @@ package core
 // Registry manages static flags, dynamic groups, and defaults.
 type Registry interface {
 	RegisterFlag(name string, bf *BaseFlag)
+	RegisterAlias(name string, flag *BaseFlag)
 	GetOneOfGroup(name string) *OneOfGroupGroup
 	OneOfGroups() []*OneOfGroupGroup
 	DefaultDelimiter() string

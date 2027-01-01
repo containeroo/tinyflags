@@ -47,6 +47,9 @@ func WrapText(s string, width int) string {
 func BuildFlagDescription(flag *core.BaseFlag, globalHideEnvs bool, prefix string) string {
 	desc := buildFlagDescriptionPrefix(flag)
 
+	if len(flag.Aliases) > 0 {
+		desc += " (aliases: --" + strings.Join(flag.Aliases, ", --") + ")"
+	}
 	flag.ResolveUsageEnvKey(prefix, globalHideEnvs)
 	if flag.ShouldShowUsageEnv(globalHideEnvs) {
 		desc += " (env: " + flag.EnvKey + ")"

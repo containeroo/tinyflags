@@ -160,3 +160,9 @@ func (s *StaticFlag[T, Self]) OverriddenValueMaskFn(fn func(any) any) Self {
 	s.meta.maskFn(fn)
 	return s.self
 }
+
+// Alias accepts another long name and preserves the original name in overrides.
+func (s *StaticFlag[T, Self]) Alias(name string) Self {
+	s.meta.registry.RegisterAlias(name, s.meta.bf)
+	return s.self
+}
