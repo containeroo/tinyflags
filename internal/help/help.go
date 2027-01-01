@@ -50,9 +50,10 @@ func BuildFlagDescription(flag *core.BaseFlag, globalHideEnvs bool, prefix strin
 	if len(flag.Aliases) > 0 {
 		desc += " (aliases: --" + strings.Join(flag.Aliases, ", --") + ")"
 	}
-	flag.ResolveUsageEnvKey(prefix, globalHideEnvs)
-	if flag.ShouldShowUsageEnv(globalHideEnvs) {
-		desc += " (env: " + flag.EnvKey + ")"
+	display := *flag
+	display.ResolveUsageEnvKey(prefix, globalHideEnvs)
+	if display.ShouldShowUsageEnv(globalHideEnvs) {
+		desc += " (env: " + display.EnvKey + ")"
 	}
 
 	if !globalHideEnvs && !flag.DisableEnv && !flag.HideEnv && len(flag.EnvAliases) > 0 {
