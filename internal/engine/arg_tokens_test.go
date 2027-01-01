@@ -24,8 +24,8 @@ func (v *testValue) Changed() bool { return v.set != "" }
 // Default returns the default string value.
 func (v *testValue) Default() string { return "" }
 
-// TestRunArgParserFSMHandlesUnknown verifies unknown-flag handling paths.
-func TestRunArgParserFSMHandlesUnknown(t *testing.T) {
+// TestParseTokensHandlesUnknown verifies unknown-flag handling paths.
+func TestParseTokensHandlesUnknown(t *testing.T) {
 	t.Parallel()
 
 	t.Run("unknownHandled", func(t *testing.T) {
@@ -38,7 +38,7 @@ func TestRunArgParserFSMHandlesUnknown(t *testing.T) {
 			Value: &testValue{},
 		})
 
-		_, err := runArgParserFSM(fs, []string{"--unknown", "--known=ok"})
+		_, err := parseTokens(fs, []string{"--unknown", "--known=ok"})
 		require.NoError(t, err)
 	})
 
@@ -52,7 +52,7 @@ func TestRunArgParserFSMHandlesUnknown(t *testing.T) {
 			Value: val,
 		})
 
-		out, err := runArgParserFSM(fs, []string{"--", "--known=skip", "pos"})
+		out, err := parseTokens(fs, []string{"--", "--known=skip", "pos"})
 		require.NoError(t, err)
 		assert.Equal(t, []string{"--known=skip", "pos"}, out)
 		assert.Equal(t, "", val.set)
@@ -62,7 +62,7 @@ func TestRunArgParserFSMHandlesUnknown(t *testing.T) {
 		t.Parallel()
 
 		fs := NewFlagSet("app", ContinueOnError)
-		_, err := runArgParserFSM(fs, []string{"--target.unknown.http=service"})
+		_, err := parseTokens(fs, []string{"--target.unknown.http=service"})
 		require.Error(t, err)
 		assert.EqualError(t, err, "unknown dynamic group \"target\" in flag --target.unknown.http=service")
 	})
@@ -74,7 +74,7 @@ func TestRunArgParserFSMHandlesUnknown(t *testing.T) {
 		g := fs.DynamicGroup("http")
 		g.String("addr", "", "addr")
 
-		_, err := runArgParserFSM(fs, []string{"--http.alpha.port=8080"})
+		_, err := parseTokens(fs, []string{"--http.alpha.port=8080"})
 		require.Error(t, err)
 		assert.EqualError(t, err, "unknown dynamic field \"port\" in flag --http.alpha.port=8080")
 	})

@@ -7,9 +7,9 @@ import (
 	"github.com/containeroo/tinyflags/internal/core"
 )
 
-// runArgParserFSM initializes the argument parser and runs it.
+// parseTokens initializes the argument parser and runs it.
 // It returns any remaining positional arguments and a parsing error if any.
-func runArgParserFSM(fs *FlagSet, args []string) ([]string, error) {
+func parseTokens(fs *FlagSet, args []string) ([]string, error) {
 	return argparse.Parse(argparse.Config{
 		ContinueOnError:   fs.errorHandling == ContinueOnError,
 		LookupStaticFlag:  fs.LookupFlag,
