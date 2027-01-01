@@ -78,12 +78,17 @@ func (e *CommandRequired) Error() string {
 	return `command "` + e.Command + `" requires a subcommand`
 }
 
-var (
-	IsHelpRequested    = engine.IsHelpRequested
-	IsVersionRequested = engine.IsVersionRequested
-	RequestHelp        = engine.RequestHelp
-	RequestVersion     = engine.RequestVersion
-)
+// IsHelpRequested reports whether err requests help.
+func IsHelpRequested(err error) bool { return engine.IsHelpRequested(err) }
+
+// IsVersionRequested reports whether err requests version information.
+func IsVersionRequested(err error) bool { return engine.IsVersionRequested(err) }
+
+// RequestHelp returns a help request carrying msg.
+func RequestHelp(msg string) error { return engine.RequestHelp(msg) }
+
+// RequestVersion returns a version request carrying version.
+func RequestVersion(version string) error { return engine.RequestVersion(version) }
 
 // IsCommandRequired checks whether err indicates a missing required subcommand.
 func IsCommandRequired(err error) bool {
