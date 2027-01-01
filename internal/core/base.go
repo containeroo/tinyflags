@@ -2,6 +2,7 @@ package core
 
 // BaseFlag holds metadata for a single flag.
 type BaseFlag struct {
+	EnvAliases   []string           // Fallback environment keys in priority order.
 	Aliases      []string           // Alternate long names for the same static flag.
 	Name         string             // Long name (e.g. "verbose").
 	Short        string             // Short alias (single letter, e.g. "v").

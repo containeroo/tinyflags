@@ -19,11 +19,7 @@ func (f *FlagSet) parseEnv() error {
 // parseStaticEnv loads unset static flags from exact or derived environment keys.
 func (f *FlagSet) parseStaticEnv() error {
 	for _, fl := range f.staticFlagsOrder {
-		envKey, ok := fl.LookupEnvKey(f.effectiveEnvPrefix(), f.envKeyFunc)
-		if !ok {
-			continue
-		}
-		val := f.getEnv(envKey)
+		envKey, val := f.staticEnvValue(fl)
 		if val == "" {
 			continue
 		}
@@ -120,4 +116,22 @@ func matchDynamicEnvKey(key, template string) (string, bool) {
 		return "", false
 	}
 	return core.DynamicEnvID(idPart), true
+}
+
+// staticEnvValue returns the first nonempty value, preferring the primary key.
+func (f *FlagSet) staticEnvValue(fl *core.BaseFlag) (string, string) {
+	if fl.DisableEnv || fl.IsChanged() {
+		return "", ""
+	}
+	if key, ok := fl.LookupEnvKey(f.effectiveEnvPrefix(), f.envKeyFunc); ok {
+		if value := f.getEnv(key); value != "" {
+			return key, value
+		}
+	}
+	for _, key := range fl.EnvAliases {
+		if value := f.getEnv(key); value != "" {
+			return key, value
+		}
+	}
+	return "", ""
 }

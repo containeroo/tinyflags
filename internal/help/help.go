@@ -55,6 +55,9 @@ func BuildFlagDescription(flag *core.BaseFlag, globalHideEnvs bool, prefix strin
 		desc += " (env: " + flag.EnvKey + ")"
 	}
 
+	if !globalHideEnvs && !flag.DisableEnv && !flag.HideEnv && len(flag.EnvAliases) > 0 {
+		desc += " (fallback env: " + strings.Join(flag.EnvAliases, ", ") + ")"
+	}
 	return finishFlagDescription(desc, flag)
 }
 

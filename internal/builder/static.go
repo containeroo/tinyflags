@@ -166,3 +166,14 @@ func (s *StaticFlag[T, Self]) Alias(name string) Self {
 	s.meta.registry.RegisterAlias(name, s.meta.bf)
 	return s.self
 }
+
+// EnvAliases tries additional environment keys after the primary key.
+func (s *StaticFlag[T, Self]) EnvAliases(keys ...string) Self {
+	for _, key := range keys {
+		if key == "" {
+			panic("tinyflags: empty environment alias")
+		}
+	}
+	s.meta.bf.EnvAliases = append(s.meta.bf.EnvAliases, keys...)
+	return s.self
+}
