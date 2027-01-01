@@ -233,3 +233,18 @@ func isNilBuilderResult(value reflect.Value) bool {
 		return false
 	}
 }
+
+// RunFunc registers a handler without reflection. Read flag pointers inside fn.
+func (c *Command) RunFunc(fn func(context.Context) error) *Command {
+	if fn == nil {
+		panic("tinyflags: command handler cannot be nil")
+	}
+	c.setBuilder(func() (Runner, error) { return runnerFunc(fn), nil })
+	return c
+}
+
+// runnerFunc adapts a context-aware function to Runner.
+type runnerFunc func(context.Context) error
+
+// Run passes the caller's context to the handler.
+func (fn runnerFunc) Run(ctx context.Context) error { return fn(ctx) }

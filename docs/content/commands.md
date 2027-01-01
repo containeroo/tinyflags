@@ -95,3 +95,15 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 | `SelectedCommand()`                                            | Return the selected leaf command from the last parse.                                 |
 | `Run(handler, bindings...)` / `BuildCommand(builder)`          | Register execution for a command.                                                     |
 | `ParseRunner(args)`                    | Parse and build the selected runnable.                                                |
+
+## Register a typed handler
+
+`RunFunc` accepts a `func(context.Context) error`. Read flags inside the handler so it sees the parsed values. The compiler checks the call to `serve`.
+
+```go
+cmd := app.Command("serve", "Start the server")
+port := cmd.Int("port", 8080, "Listen port").Value()
+cmd.RunFunc(func(ctx context.Context) error {
+    return serve(ctx, *port)
+})
+```

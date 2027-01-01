@@ -48,8 +48,8 @@ func run(ctx context.Context, args []string) error {
 func parseFlags(args []string) (tinyflags.Runner, error) {
 	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
 	verbose := app.Globals().Bool("verbose", false, "Enable verbose logging").Value()
-	//app.RequireCommand()
-	app.Run(runRoot, verbose)
+
+	app.RunFunc(func(ctx context.Context) error { return runRoot(ctx, *verbose) })
 
 	serve := app.Command("serve", "Run the HTTP server")
 	listenAddr := serve.String("listen-addr", "127.0.0.1:8080", "Listen address").Value()
