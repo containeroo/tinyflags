@@ -1,21 +1,17 @@
 # Parsing and positional arguments
 
-Tinyflags applies input in this order:
+## Parsing lifecycle
 
-1. Parse command-line arguments.
-2. Handle built-in `--help` / `--version` exits.
-3. Load unset static and dynamic flags from environment variables.
-4. Apply default finalizers for unset values.
-5. Run slice collection validation and finalization (`ValidateAll`, `FinalizeAll`).
-6. Run required/group/dependency checks and positional validation and finalization.
-7. Run registered cross-flag validators.
+Each participating flag set processes its own arguments in this order.
 
-Additional behavior:
+1. Reset previous values, origins and positional arguments. Run `BeforeParse` if configured.
+2. Parse CLI values, validate and finalize individual inputs, then check positional counts. A built-in help or version request skips the count check and returns before environment lookup.
+3. Load [environment values](environment.md#precedence) for flags without explicit CLI input.
+4. Finalize opted-in defaults and run collection hooks on accumulated slices.
+5. Check required flags, empty and blank values, groups, conflicts and dependencies.
+6. Validate and finalize positional arguments, then run cross-flag validators in registration order.
 
-- Explicit CLI arguments win over environment variables.
-- Reusing a `FlagSet` across multiple `Parse(...)` calls is supported; parser state is reset before each parse.
-- Automatic static env lookup requires `EnvPrefix(...)`; explicit static `.Env("KEY")` works without a prefix.
-- Dynamic env lookup requires `EnvPrefix(...)` and uses `PREFIX_GROUP_ID_FIELD` keys such as `MYAPP_HTTP_API_PORT`.
+Commands first select a path and route arguments to local and inherited flag sets. A request for command help can return during routing. See [command scopes](commands.md#local-and-inherited-flags).
 
 ## Reuse and concurrency
 
@@ -101,9 +97,27 @@ if err := command.Parse([]string{"192.0.2.1", "2001:0db8::1", "2001:db8::1"}); e
 // command.Args() == []string{"192.0.2.1", "2001:db8::1"}
 ```
 
-Use `SetPositionalValidateAll` when you only need to check relationships between
-arguments, such as requiring key-value pairs, without transforming the values.
+Use `SetPositionalValidateAll` when you only need to check relationships between arguments, such as requiring key-value pairs, without transforming the values.
 
 ## Handling parse errors
 
-`ContinueOnError` returns parse failures, `ExitOnError` can exit with status 2, and `PanicOnError` can panic on parse failures. Help and version requests are returned as sentinel errors rather than ordinary failures. Use `ContinueOnError` when you want to handle errors in your application. `IsHelpRequested`, `IsVersionRequested`, `IsCommandRequired`, and `HelpText(err)` let you distinguish built-in requests and extract contextual help.
+| Mode | On a flag parsing error |
+| --- | --- |
+| `ContinueOnError` | Return the error to the caller. Use this when the application controls output and exit codes. |
+| `ExitOnError` | Write the error to the configured output and exit with status 2. |
+| `PanicOnError` | Panic with the error. |
+
+Help and version requests return errors that carry display text. Print the text to standard output and exit successfully. Version requests require `fs.Version` with a nonempty version string.
+
+```go
+if err := fs.Parse(os.Args[1:]); err != nil {
+    if tinyflags.IsHelpRequested(err) || tinyflags.IsVersionRequested(err) {
+        fmt.Println(err)
+        return
+    }
+    fmt.Fprintln(os.Stderr, err)
+    os.Exit(1)
+}
+```
+
+Use `IsCommandRequired` to detect a missing subcommand and `HelpText(err)` to retrieve the relevant usage text. See [commands](commands.md).
