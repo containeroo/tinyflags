@@ -28,10 +28,10 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 
 | Method                      | Applies to    | Description                                                                                                |
 | :-------------------------- | :------------ | :--------------------------------------------------------------------------------------------------------- |
-| `Alias(name)` | static only | Accept another long name for the same flag. |
-| `EnvAliases(keys...)` | static only | Try fallback keys after the primary key. |
-| `RequiredIf(condition)` | static only | Require a value when the predicate returns true. |
-| `ConflictsWith(names...)` | static only | Reject options supplied together. |
+| `Alias(name)`               | static only   | Accept another long name for the same flag.                                                                |
+| `EnvAliases(keys...)`       | static only   | Try fallback keys after the primary key.                                                                   |
+| `RequiredIf(condition)`     | static only   | Require a value when the predicate returns true.                                                           |
+| `ConflictsWith(names...)`   | static only   | Reject options supplied together.                                                                          |
 | `Short(s string)`           | static only   | One-letter alias (`-p`). Must be exactly one rune (panics otherwise).                                      |
 | `Required()`                | all flags     | Mark the flag as required; parser errors if unset.                                                         |
 | `NotEmpty()`                | all flags     | Reject an explicitly set empty/zero value; combine with `Required()` to require both presence and content. |

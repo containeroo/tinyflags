@@ -101,11 +101,11 @@ Use `SetPositionalValidateAll` when you only need to check relationships between
 
 ## Handling parse errors
 
-| Mode | On a flag parsing error |
-| --- | --- |
+| Mode              | On a flag parsing error                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------- |
 | `ContinueOnError` | Return the error to the caller. Use this when the application controls output and exit codes. |
-| `ExitOnError` | Write the error to the configured output and exit with status 2. |
-| `PanicOnError` | Panic with the error. |
+| `ExitOnError`     | Write the error to the configured output and exit with status 2.                              |
+| `PanicOnError`    | Panic with the error.                                                                         |
 
 Help and version requests return errors that carry display text. Print the text to standard output and exit successfully. Version requests require `fs.Version` with a nonempty version string.
 

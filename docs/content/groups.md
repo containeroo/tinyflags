@@ -10,13 +10,13 @@ fs.GetOneOfGroup("endpoint").Required()
 fs.AttachGroupToOneOf("endpoint", "tcp")
 ```
 
-| Arguments | Result |
-| --- | --- |
-| `--socket=/tmp/db.sock` | Unix socket |
-| `--host=localhost --port=5432` | TCP connection |
-| `--host=localhost` | Missing port |
+| Arguments                                            | Result                |
+| ---------------------------------------------------- | --------------------- |
+| `--socket=/tmp/db.sock`                              | Unix socket           |
+| `--host=localhost --port=5432`                       | TCP connection        |
+| `--host=localhost`                                   | Missing port          |
 | `--socket=/tmp/db.sock --host=localhost --port=5432` | Conflicting endpoints |
-| No arguments | Missing endpoint |
+| No arguments                                         | Missing endpoint      |
 
 Without `Required()` on the one-of group, the user can omit both alternatives. Requiring the TCP group itself would make a socket alone invalid.
 

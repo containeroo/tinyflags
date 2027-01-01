@@ -2,14 +2,14 @@
 
 ## Choosing a check
 
-| Requirement | Method | Example |
-| --- | --- | --- |
-| The caller must supply a value | `Required()` | `--count=0` counts as supplied |
-| Reject an explicit zero or empty value | `NotEmpty()` | Reject `--count=0` |
-| Reject empty or whitespace-only strings | `NotBlank()` | Reject `--name=" "` |
-| Require a value only in some modes | `RequiredIf(fn)` | Require a certificate when TLS is enabled |
-| Require another option when this one is present | `Requires("key")` | Require a private key alongside a certificate |
-| Reject an incompatible option | `ConflictsWith("plain")` | Reject `--tls --plain` |
+| Requirement                                     | Method                   | Example                                       |
+| ----------------------------------------------- | ------------------------ | --------------------------------------------- |
+| The caller must supply a value                  | `Required()`             | `--count=0` counts as supplied                |
+| Reject an explicit zero or empty value          | `NotEmpty()`             | Reject `--count=0`                            |
+| Reject empty or whitespace-only strings         | `NotBlank()`             | Reject `--name=" "`                           |
+| Require a value only in some modes              | `RequiredIf(fn)`         | Require a certificate when TLS is enabled     |
+| Require another option when this one is present | `Requires("key")`        | Require a private key alongside a certificate |
+| Reject an incompatible option                   | `ConflictsWith("plain")` | Reject `--tls --plain`                        |
 
 Environment values count as explicit input. Defaults do not. See [static dependencies](flags.md#static-aliases-and-dependencies) for a complete registration example.
 

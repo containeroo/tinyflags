@@ -64,12 +64,12 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 
 ## Choosing a handler
 
-| Method | When to use it |
-| --- | --- |
-| `RunFunc` | Run immediately and read bound values in a typed function. |
-| `Build` | Copy configuration into a runner you can keep across parses. |
-| `Run` | Bind flag pointers to the parameters of an existing function. Reflection checks the bindings at parse time. |
-| `BuildCommand` | Adapt an existing factory that returns a concrete runner, with or without an error. |
+| Method         | When to use it                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `RunFunc`      | Run immediately and read bound values in a typed function.                                                  |
+| `Build`        | Copy configuration into a runner you can keep across parses.                                                |
+| `Run`          | Bind flag pointers to the parameters of an existing function. Reflection checks the bindings at parse time. |
+| `BuildCommand` | Adapt an existing factory that returns a concrete runner, with or without an error.                         |
 
 ## Command API
 

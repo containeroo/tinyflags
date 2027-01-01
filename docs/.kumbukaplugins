@@ -19,4 +19,9 @@ tag_prefix = "syntax-highlighting/v"
 asset = "syntax-highlighting"
 version = "1.6.0"
 
-
+[[plugin]]
+id = "me.kumbuka.mermaid"
+repository = "kumbuka-me/plugins"
+tag_prefix = "mermaid/v"
+asset = "mermaid"
+version = "1.11.1"
