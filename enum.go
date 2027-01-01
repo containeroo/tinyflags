@@ -10,6 +10,7 @@ import (
 	"github.com/containeroo/tinyflags/internal/engine"
 )
 
+// enumValue permits named string and integer types as enum values.
 type enumValue interface {
 	~string |
 		~int | ~int8 | ~int16 | ~int32 | ~int64 |

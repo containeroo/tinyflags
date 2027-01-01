@@ -45,6 +45,7 @@ func Enum[T enumValue](g *Group, field string, def T, usage string, allowed ...T
 	).Choices(allowed...)
 }
 
+// enumValue permits named string and integer types as enum values.
 type enumValue interface {
 	~string |
 		~int | ~int8 | ~int16 | ~int32 | ~int64 |

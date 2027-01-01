@@ -2,6 +2,7 @@ package engine
 
 import "errors"
 
+// ErrorHandling selects how Parse reports a failure.
 type ErrorHandling int
 
 const (
