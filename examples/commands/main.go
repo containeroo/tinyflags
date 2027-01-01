@@ -9,7 +9,7 @@ import (
 
 // main demonstrates nested subcommands with persistent and local flags.
 func main() {
-	app := tinyflags.NewCommand("app", tinyflags.ExitOnError)
+	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
 	verbose := app.Globals().Bool("verbose", false, "Enable verbose logging").Value()
 
 	serve := app.Command("serve", "Run the HTTP server")
@@ -27,7 +27,11 @@ func main() {
 	}
 
 	if err := app.Parse(args); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 

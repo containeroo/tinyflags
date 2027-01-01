@@ -9,7 +9,7 @@ import (
 
 // main demonstrates sub-subcommands with inherited persistent flags.
 func main() {
-	app := tinyflags.NewCommand("app", tinyflags.ExitOnError)
+	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
 	verbose := app.Globals().Bool("verbose", false, "Enable verbose logging").Value()
 
 	cluster := app.Command("cluster", "Cluster operations")
@@ -26,7 +26,11 @@ func main() {
 	}
 
 	if err := app.Parse(args); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 

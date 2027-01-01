@@ -11,7 +11,7 @@ import (
 
 // main demonstrates dynamic tinyflags groups.
 func main() {
-	fs := tinyflags.NewFlagSet("dynamic", tinyflags.ExitOnError)
+	fs := tinyflags.NewFlagSet("dynamic", tinyflags.ContinueOnError)
 
 	// Dynamic group for services
 	svc := fs.DynamicGroup("svc")
@@ -42,7 +42,11 @@ func main() {
 	}
 
 	if err := fs.Parse(args); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 

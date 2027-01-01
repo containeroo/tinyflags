@@ -9,7 +9,7 @@ import (
 
 // main demonstrates basic tinyflags usage.
 func main() {
-	fs := tinyflags.NewFlagSet("hello", tinyflags.ExitOnError)
+	fs := tinyflags.NewFlagSet("hello", tinyflags.ContinueOnError)
 
 	name := fs.String("name", "world", "Who to greet").Value()
 
@@ -24,7 +24,11 @@ func main() {
 		Value()
 
 	if err := fs.Parse(os.Args[1:]); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 

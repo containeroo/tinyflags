@@ -11,7 +11,7 @@ import (
 
 // main demonstrates advanced tinyflags features.
 func main() {
-	fs := tinyflags.NewFlagSet("advanced", tinyflags.ExitOnError)
+	fs := tinyflags.NewFlagSet("advanced", tinyflags.ContinueOnError)
 	fs.Authors("Tinyflags Team")
 	fs.Title("Advanced Example")
 	fs.Description("Demonstrates slices, sections, and advanced flag options.")
@@ -62,7 +62,11 @@ func main() {
 	noDebug := fs.Bool("no-debug", false, "Disable debug logs").Short("n")
 
 	if err := fs.Parse(os.Args[1:]); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
@@ -71,9 +75,10 @@ func main() {
 	fmt.Println("tags:", *tagsVal)
 	fmt.Println("config-dir:", *configDirVal)
 	fmt.Println("webhook:", *webhook)
-	debugVal, _ := tinyflags.FirstChanged(false, debug, noDebug)
+	debugVal := *debug.Value()
 	origin := fs.Origin("debug")
 	if noDebug.Changed() {
+		debugVal = !*noDebug.Value()
 		origin = fs.Origin("no-debug")
 	}
 	fmt.Printf("debug: %t (source: %s)\n", debugVal, origin)

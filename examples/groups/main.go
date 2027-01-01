@@ -9,7 +9,7 @@ import (
 
 // main demonstrates grouped flag constraints.
 func main() {
-	fs := tinyflags.NewFlagSet("groups", tinyflags.ExitOnError)
+	fs := tinyflags.NewFlagSet("groups", tinyflags.ContinueOnError)
 	fs.Description("Choose exactly one authentication method.")
 
 	email := fs.String("email", "", "Login email").
@@ -33,7 +33,11 @@ func main() {
 	}
 
 	if err := fs.Parse(args); err != nil {
-		fmt.Println(err)
+		if tinyflags.IsHelpRequested(err) {
+			fmt.Print(err)
+			return
+		}
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 

@@ -102,15 +102,20 @@ verbose := fs.Counter("verbose", 0, "Verbosity").Short("v").Value()
 
 ## Handling toggles with multiple flags
 
-You can model toggles with paired flags (e.g., `--debug` and `--no-debug`) and pick the first one the user set:
+Use a one-of group to reject conflicting switches. A flag named `no-debug` still parses as `true` when present, so invert its value explicitly. `FirstChanged` returns the first changed value in the order you pass the flags. It does not interpret names.
 
 ```go
-debug := fs.Bool("debug", false, "Enable debug").Short("d").OneOfGroup("debug")
-noDebug := fs.Bool("no-debug", false, "Disable debug").Short("n").OneOfGroup("debug")
+debug := fs.Bool("debug", false, "Enable debug").OneOfGroup("debug")
+noDebug := fs.Bool("no-debug", false, "Disable debug").OneOfGroup("debug")
+if err := fs.Parse(os.Args[1:]); err != nil {
+    return err
+}
 
-// Use the order you prefer; first changed wins
-enabled, set := tinyflags.FirstChanged(false, debug, noDebug)
-fmt.Printf("debug: %t (set: %v)\n", enabled, set)
+enabled := *debug.Value()
+if noDebug.Changed() {
+    enabled = !*noDebug.Value()
+}
+fmt.Println(enabled)
 ```
 
 ## Secret flags
