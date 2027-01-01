@@ -7,34 +7,9 @@ import (
 	"github.com/containeroo/tinyflags/internal/help"
 )
 
-// PrintUsage prints a usage line depending on mode.
-func (f *FlagSet) PrintUsage(w io.Writer, mode FlagPrintMode) {
-	fmt.Fprint(w, "Usage: "+f.name) // nolint:errcheck
-
-	switch mode {
-	case PrintNone:
-		fmt.Fprintln(w) // nolint:errcheck
-		return
-	case PrintFlags:
-		fmt.Fprintln(w, " [flags]") // nolint:errcheck
-		return
-	}
-
-	userFlags, versionFlag, helpFlag := f.splitFlags()
-
-	for _, fl := range userFlags {
-		if fl.Hidden {
-			continue
-		}
-		printUsageToken(w, fl, mode)
-	}
-	if versionFlag != nil {
-		printUsageToken(w, versionFlag, mode)
-	}
-	if helpFlag != nil {
-		printUsageToken(w, helpFlag, mode)
-	}
-	fmt.Fprintln(w) // nolint:errcheck
+// PrintUsage writes the usage line for this flag set.
+func (f *FlagSet) PrintUsage(w io.Writer, mode help.FlagPrintMode) {
+	help.PrintUsage(w, f.name, mode, f.staticFlags(), f.enableVer, f.enableHelp)
 }
 
 // PrintTitle writes usage title heading.

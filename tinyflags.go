@@ -4,12 +4,13 @@ package tinyflags
 
 import (
 	"errors"
-	"github.com/containeroo/tinyflags/internal/scalar"
-	"github.com/containeroo/tinyflags/internal/slice"
 
 	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/dynamic"
 	"github.com/containeroo/tinyflags/internal/engine"
+	"github.com/containeroo/tinyflags/internal/help"
+	"github.com/containeroo/tinyflags/internal/scalar"
+	"github.com/containeroo/tinyflags/internal/slice"
 )
 
 // ErrorHandling defines how parsing errors are handled.
@@ -108,14 +109,14 @@ func HelpText(err error) (string, bool) {
 }
 
 // FlagPrintMode controls how the usage line is rendered.
-type FlagPrintMode = engine.FlagPrintMode
+type FlagPrintMode = help.FlagPrintMode
 
 const (
-	PrintNone  = engine.PrintNone  // Omits usage line entirely
-	PrintFlags = engine.PrintFlags // Prints: [flags]
-	PrintShort = engine.PrintShort // Prints: -v
-	PrintLong  = engine.PrintLong  // Prints: --verbose
-	PrintBoth  = engine.PrintBoth  // Prints: -v|--verbose
+	PrintNone  = help.PrintNone  // Omits usage line entirely
+	PrintFlags = help.PrintFlags // Prints: [flags]
+	PrintShort = help.PrintShort // Prints: -v
+	PrintLong  = help.PrintLong  // Prints: --verbose
+	PrintBoth  = help.PrintBoth  // Prints: -v|--verbose
 )
 
 // Exported types for advanced access.

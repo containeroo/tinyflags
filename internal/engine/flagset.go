@@ -10,6 +10,7 @@ import (
 
 	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/dynamic"
+	"github.com/containeroo/tinyflags/internal/help"
 )
 
 // FlagSet manages the definition, parsing, and usage output of command-line flags.
@@ -46,7 +47,7 @@ type FlagSet struct {
 	desc                  string                           // Prolog before flags
 	notes                 string                           // Epilog after flags
 	versionString         string                           // Version string for --version
-	usagePrintMode        FlagPrintMode                    // Usage print mode (short|long|both|flags|none)
+	usagePrintMode        help.FlagPrintMode               // Usage print mode (short|long|both|flags|none)
 	output                io.Writer                        // Destination for help output
 	enableHelp            bool                             // Whether built-in --help is enabled
 	enableVer             bool                             // Whether built-in --version is enabled
@@ -97,7 +98,7 @@ func NewFlagSet(name string, errorHandling ErrorHandling) *FlagSet {
 		enableVer:          true,
 		defaultDelimiter:   ",",
 		output:             os.Stdout,
-		usagePrintMode:     PrintFlags,
+		usagePrintMode:     help.PrintFlags,
 		descIndent:         0,
 		descWidth:          400,
 		usageStaticIndent:  4,
