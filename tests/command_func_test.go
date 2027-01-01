@@ -27,3 +27,13 @@ func TestCommandRunFunc(t *testing.T) {
 	require.ErrorIs(t, runner.Run(ctx), context.Canceled)
 	require.True(t, called)
 }
+
+func TestRunFuncExpiresOnReparse(t *testing.T) {
+	t.Parallel()
+	cmd := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
+	cmd.Command("serve", "").RunFunc(func(context.Context) error { t.Fatal("stale handler ran"); return nil })
+	runner, err := cmd.ParseRunner([]string{"serve"})
+	require.NoError(t, err)
+	require.NoError(t, cmd.Parse(nil))
+	require.ErrorContains(t, runner.Run(t.Context()), "expired")
+}

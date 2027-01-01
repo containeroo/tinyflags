@@ -10,6 +10,7 @@ import (
 
 // Parse selects a command path and parses matching local and persistent flags.
 func (c *Command) Parse(args []string) error {
+	c.root().generation++
 	c.selected = c
 	state := commandParseState{
 		argsBySet: make(map[*FlagSet][]string),
@@ -60,6 +61,7 @@ func (c *Command) Parse(args []string) error {
 		state.append(current.FlagSet, arg)
 	}
 
+	c.root().generation++
 	c.selected = current
 	if state.versionRequested {
 		return c.FlagSet.Parse([]string{"--version"})

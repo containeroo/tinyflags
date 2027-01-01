@@ -261,12 +261,21 @@ func isNilBuilderResult(value reflect.Value) bool {
 	}
 }
 
-// RunFunc registers a handler without reflection. Read flag pointers inside fn.
+// RunFunc registers a handler without reflection. Its runner expires on the next parse of the command tree.
 func (c *Command) RunFunc(fn func(context.Context) error) *Command {
 	if fn == nil {
 		panic("tinyflags: command handler cannot be nil")
 	}
-	c.setBuilder(func() (Runner, error) { return runnerFunc(fn), nil })
+	root := c.root()
+	c.setBuilder(func() (Runner, error) {
+		generation := root.generation
+		return runnerFunc(func(ctx context.Context) error {
+			if generation != root.generation {
+				return fmt.Errorf("tinyflags: RunFunc runner expired after another parse")
+			}
+			return fn(ctx)
+		}), nil
+	})
 	return c
 }
 

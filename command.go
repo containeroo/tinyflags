@@ -2,7 +2,8 @@ package tinyflags
 
 // Command represents a command or subcommand with local and persistent flags.
 type Command struct {
-	*FlagSet // Flags defined for this command.
+	*FlagSet          // Flags defined for this command.
+	generation uint64 // Parse count on the root, used to invalidate live handlers.
 
 	name         string              // Command token used to select this command.
 	summary      string              // Short help text for the command.
@@ -116,4 +117,12 @@ func (c *Command) FullName() string {
 		return c.name
 	}
 	return c.parent.FullName() + " " + c.name
+}
+
+// root returns the command that owns the parse generation.
+func (c *Command) root() *Command {
+	for c.parent != nil {
+		c = c.parent
+	}
+	return c
 }
