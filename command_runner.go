@@ -220,8 +220,25 @@ func resolveRunBinding(binding any, paramType reflect.Type) (reflect.Value, erro
 	return reflect.Value{}, fmt.Errorf("cannot use %s as %s", value.Type(), paramType)
 }
 
-// freezeRunBindingValue copies one resolved binding so later flag mutations do not leak into one parsed runner.
+// freezeRunBindingValue copies the binding and its top-level slice or map, leaving nested references shared.
 func freezeRunBindingValue(value reflect.Value) reflect.Value {
+	switch value.Kind() {
+	case reflect.Slice:
+		if !value.IsNil() {
+			clone := reflect.MakeSlice(value.Type(), value.Len(), value.Len())
+			reflect.Copy(clone, value)
+			return clone
+		}
+	case reflect.Map:
+		if !value.IsNil() {
+			clone := reflect.MakeMapWithSize(value.Type(), value.Len())
+			entries := value.MapRange()
+			for entries.Next() {
+				clone.SetMapIndex(entries.Key(), entries.Value())
+			}
+			return clone
+		}
+	}
 	frozen := reflect.New(value.Type()).Elem()
 	frozen.Set(value)
 	return frozen
