@@ -109,3 +109,18 @@ type ioDiscard struct{}
 func (ioDiscard) Write(p []byte) (int, error) {
 	return len(p), nil
 }
+
+// BenchmarkParseCommand measures routing and parsing on a reused command tree.
+func BenchmarkParseCommand(b *testing.B) {
+	app := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
+	app.Counter("verbose", 0, "").Short("v")
+	child := app.Command("serve", "")
+	child.Int("port", 80, "").Short("p")
+	args := []string{"serve", "-vvp8080"}
+	b.ReportAllocs()
+	for b.Loop() {
+		if err := app.Parse(args); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
