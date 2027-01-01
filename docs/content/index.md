@@ -1,72 +1,29 @@
 # tinyflags
 
-**A minimal, extensible CLI flag-parsing library for Go.**
+Parse command-line flags and environment variables in Go 1.25 or later. The library has no third-party runtime dependencies.
 
-Tinyflags provides typed flags, fluent builders, environment-variable overrides, subcommands and configurable help output without third-party runtime dependencies.
-
-```sh
-go get github.com/containeroo/tinyflags
+```go
+fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
+fs.EnvPrefix("APP")
+port := fs.Int("port", 8080, "Listen port").
+    Short("p").
+    Validate(tinyflags.Between(1, 65535)).
+    Value()
 ```
 
-## Features
+After `fs.Parse(args)` succeeds, `*port` holds an `int`. With `APP_PORT=9090` and `-p 9000`, the result is `9000`. Call `fs.Origin("port")` to find out which input won.
 
-- **Short & long flags** (`-d`, `--debug`)
-- **Boolean strict mode** (`--flag=true/false`)
-- **Environment variable overrides** (`EnvPrefix`, per-flag opt-out)
-- **Value provenance** (exact `-x` / `--long` flag spelling or environment-variable key)
-- **Required, deprecated, and grouped flags**
-- **Slice flags** (`[]T`) with custom delimiters
-- **Allowed choices, validation and finalizers**
-- **One Of groups**
-- **All or None groups**
-- **Custom placeholders & help sections**
-- **Dynamic flags** (`--group.id.field=value`)
-- **Nested commands and typed runners**
-- **Typed values** (`*os.File`, `*net.TCPAddr`, `*url.URL`, `time.Duration`, etc.)
+[Run the complete program](getting-started.md) or [browse the examples](examples.md).
 
-**Why yet another flag library?**
+## Common tasks
 
-- **Validate and finalize on the fly**
-  Tinyflags lets you **validate** and **finalize** values as they are parsed, so input shaping and business rules can live directly on the flag definition.
+| Task | Guide |
+| --- | --- |
+| Bind flags to a configuration struct | [Flags and types](flags.md#binding-to-existing-variables) |
+| Keep old environment keys working during a rename | [Environment precedence](environment.md#precedence) |
+| Apply only values the user supplied | [Overrides and origins](overrides.md) |
+| Keep credentials out of help and logs | [Secret flags](secrets.md) |
+| Configure several services with `--svc.api.port` and `--svc.worker.port` | [Dynamic flags](dynamic-flags.md) |
+| Run a subcommand with a context | [Typed execution](commands.md#typed-execution) |
 
-- **Group-aware constraints**
-  Tinyflags includes built-in **one-of** and **all-or-none** groups, plus per-flag dependency rules like `Requires(...)`.
-
-- **Built-in help and version handling**
-  `--help` and `--version` are supported out of the box, including library-friendly error sentinels for callers that want to intercept them.
-
-- **Dynamic flags**
-  Tinyflags supports `--group.id.field=value` flags where `id` is only known at parse time, so one parser can handle both regular and instance-scoped settings.
-
-In short, tinyflags aims to reduce flag boilerplate while keeping the parser predictable, typed, and easy to extend.
-
-## Documentation
-
-Start with [Getting started](getting-started.md) to parse your first CLI.
-
-### Defining flags
-
-- [Flags and types](flags.md)
-- [Slice flags](slices.md)
-- [Secret flags](secrets.md)
-- [Flag groups](groups.md)
-- [Dynamic flags](dynamic-flags.md)
-
-### Parsing and configuration
-
-- [Parsing arguments](parsing.md)
-- [Commands and subcommands](commands.md)
-- [Environment variables](environment.md)
-- [Overrides and value origins](overrides.md)
-
-### Validation
-
-- [Validation and finalization](validation.md)
-- [Validator reference](validators.md)
-
-### Reference and examples
-
-- [API reference](reference.md)
-- [Examples](examples.md)
-
-[Source on GitHub](https://github.com/containeroo/tinyflags) · [Go API reference](https://pkg.go.dev/github.com/containeroo/tinyflags) · [Releases](https://github.com/containeroo/tinyflags/releases)
+Upgrading from v0.19.0? Read the [v0.20.0 migration guide](migration.md) before changing your dependency.

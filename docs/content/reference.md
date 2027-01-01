@@ -7,38 +7,36 @@ For the complete exported API and signatures, see [pkg.go.dev](https://pkg.go.de
 ## Configuring help
 
 ```go
-fs.Title("Example application")
-fs.Description("Manage a service.")
-fs.SectionOrder("General", "Network")
-fs.Int("port", 8080, "Listen port").Section("Network")
-fs.Help().BuiltinSection("General")
+fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
+fs.EnvPrefix("APP")
+fs.Int("port", 8080, "Listen port").Short("p")
+fs.Version("v1.2.3")
 ```
-
-Use `HideEnvs()` to omit environment keys from all help, `HideEnv()` on individual flags, and `Layout()` for indentation and column settings. These settings affect help presentation, not parsing.
 
 ## Help output
 
+These registrations produce the following output for `--help`.
+
 ```text
 Usage: app [flags]
-
 Flags:
-  --host HOST         Server hostname (Default: localhost) (Env: MYAPP_HOST) (Required)
-  -p, --port PORT     Port to bind (Default: 8080) (Env: MYAPP_PORT)
-  -d, --debug         Enable debug logging (Env: MYAPP_DEBUG)
-      --tag TAG...    Optional tags
-  -v, --version       Show version
+    -p, --port PORT  Listen port (default: 8080) (env: APP_PORT)
+    -h, --help       Show help
+        --version    Show version
 ```
+
+Use `Section` and `SectionOrder` to group options. `HideEnvs` hides all environment keys from help. `HideEnv` hides one. Neither disables environment lookup.
 
 ## FlagSet core and help configuration
 
 | Method                                                       | Description                                                                                                      |
 | :----------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
 | `NewFlagSet(name string, mode ErrorHandling)`                | Create a new flag set (e.g. `ExitOnError`, `ContinueOnError`).                                                   |
-| `EnvPrefix(prefix string)`                                   | Prefix all environment-variable lookups (e.g. `MYAPP_`).                                                         |
+| `EnvPrefix(prefix string)`                                   | Set the prefix for derived keys. Use `MYAPP` for `MYAPP_PORT`.                                                         |
 | `SetEnvKeyFunc`                                              | Set a function to derive env keys from prefix+flag name.                                                         |
 | `EnvKeyForFlag`                                              | Derive the env key for a flag.                                                                                   |
 | `NewReplacerEnvKeyFunc`                                      | Build an `EnvKeyFunc` that applies the given replacer.                                                           |
-| `Version(version string)`                                    | Enable the `--version` flag, printing this string.                                                               |
+| `Version(version string)`                                    | Return this string in a version request for `--version`.                                                               |
 | `Help()`                                                     | Access grouped helpers for title/authors/description/note/help text.                                             |
 | `Layout()`                                                   | Access grouped helpers for usage/indent/width/note layout.                                                       |
 | `BeforeParse(fn func([]string) ([]string, error))`           | Mutate arguments before parsing (e.g., expand @files).                                                           |
@@ -54,7 +52,7 @@ Flags:
 | `SetOneOfGroupVerbose(bool)`                                 | Toggle detailed OneOfGroup errors with conflicting flags.                                                        |
 | `SetOutput(w io.Writer)` / `Output()`                        | Redirect or retrieve where help/version is written.                                                              |
 | `PrintUsage(w, mode)`                                        | Print the `Usage:` line.                                                                                         |
-| `PrintTitle(w)`                                              | Print title and description.                                                                                     |
+| `PrintTitle(w)`                                              | Print the title.                                                                                     |
 | `PrintAuthors(w)`                                            | Print authors section.                                                                                           |
 | `PrintDescription(w,indent,width)`                           | Print the description block.                                                                                     |
 | `PrintNotes(w,indent,width)`                                 | Print footer notes.                                                                                              |
@@ -78,8 +76,8 @@ Flags:
 | `MaskFirstLast(value any) any`                               | Helper mask that keeps first/last character (strings, `[]string`).                                               |
 | `MaskFirstLastLimit(limit int) func(any) any`                | Returns a helper mask that keeps the first/last character and limits masked output length (strings, `[]string`). |
 | `MaskPostgresURL(value any) any`                             | Helper mask for `postgres://user:pass@host/db` credentials.                                                      |
-| `AddOneOfGroup(name string, group *core.OneOfGroupGroup)`    | Register a pre-built mutual-exclusion group.                                                                     |
-| `AddAllOrNoneGroup(name string, group *core.AllOrNoneGroup)` | Register a pre-built require-together group.                                                                     |
+| `AddOneOfGroup(name string, group *tinyflags.OneOfGroup)`    | Register a pre-built mutual-exclusion group.                                                                     |
+| `AddAllOrNoneGroup(name string, group *tinyflags.AllOrNoneGroup)` | Register a pre-built require-together group.                                                                     |
 
 ## Helpers and exported utilities
 
@@ -89,14 +87,8 @@ Flags:
 - `HelpText(err)` — extract rendered help text from usage-bearing parse errors.
 - `RequestHelp(msg)` / `RequestVersion(msg)` — trigger help/version errors manually.
 - `Flag[T]` — minimal interface implemented by flag handles (`Changed() bool`, `Value() *T`).
-- `Positive[T]()` / `NonNegative[T]()` — reusable numeric validators for positive and non-negative values.
-- `AtLeast(min)` / `AtMost(max)` / `Between(min, max)` — reusable inclusive validators for ordered values.
-- `NotBlank()` — rejects empty or whitespace-only strings.
-- `MinLength(min)` / `MaxLength(max)` / `ExactLength(n)` / `LengthBetween(min, max)` — reusable string byte-length validators.
-- `Optional(validator)` — skips a wrapped validator when the value is the zero value for its type.
-- `Unique[T]()` — rejects duplicate comparable slice elements using Go equality.
-- `MinItems[T](min)` / `MaxItems[T](max)` / `ExactItems[T](n)` / `ItemsBetween[T](min, max)` — reusable slice item-count validators.
-- `AllOf(validators...)` — combines validators of the same input type and returns the first error.
 - `Override` / `Overrides` — one reporting value together with its `ValueOrigin`, and the map of all explicit overrides.
 - `ValueOrigin` — exact provenance (`Source` plus the winning flag or environment key); its `String()` method returns labels such as `Flag · -p` and `Environment · APP_HOST`.
 - `ValueSourceDefault` / `ValueSourceFlag` / `ValueSourceEnvironment` — source kinds stored in `ValueOrigin.Source`.
+
+See the [validator reference](validators.md) for numeric bounds, string lengths and collection checks.

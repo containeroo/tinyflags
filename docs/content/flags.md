@@ -28,6 +28,10 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 
 | Method                      | Applies to    | Description                                                                                                |
 | :-------------------------- | :------------ | :--------------------------------------------------------------------------------------------------------- |
+| `Alias(name)` | static only | Accept another long name for the same flag. |
+| `EnvAliases(keys...)` | static only | Try fallback keys after the primary key. |
+| `RequiredIf(condition)` | static only | Require a value when the predicate returns true. |
+| `ConflictsWith(names...)` | static only | Reject options supplied together. |
 | `Short(s string)`           | static only   | One-letter alias (`-p`). Must be exactly one rune (panics otherwise).                                      |
 | `Required()`                | all flags     | Mark the flag as required; parser errors if unset.                                                         |
 | `NotEmpty()`                | all flags     | Reject an explicitly set empty/zero value; combine with `Required()` to require both presence and content. |
@@ -49,34 +53,37 @@ Slice flags accept repeated use or custom-delimited strings. Byte-size flags acc
 | `OverriddenValueMaskFn(fn)` | all flags     | Provide a mask function used by `Overrides()` and its `Values()` projection.                               |
 | `Value() *T`                | static only   | Return the pointer to the parsed value (after `Parse`).                                                    |
 
-`Required()` and `NotEmpty()` are intentionally different: `Required()` checks whether a flag was supplied, while `NotEmpty()` checks the resulting value. For example, `--token=` satisfies `Required()` but fails `NotEmpty()`. Chaining both enforces a present, non-empty value.
+An empty argument such as `--token=` satisfies `Required()`. Chain `NotBlank()` to reject empty and whitespace-only strings.
 
-## Type-specific builder methods
+## Enums and named types
 
-| Method                                                 | Description                                                                                                                | Example                                                                                                         |
-| :----------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `Choices(v1, v2, ...)`                                 | Only allow the provided literal values; automatically adds them to help output.                                            | `fs.String("env","dev","...").Choices("dev","staging","prod")`                                                  |
-| `Enum(name, def, usage, values...)`                    | Convenience constructor for a string flag with fixed allowed values.                                                       | `fs.Enum("env","dev","...","dev","staging","prod")`                                                             |
-| `tinyflags.Enum(fs, name, def, usage, ...)`            | Generic helper for typed string enum constants.                                                                            | `tinyflags.Enum(fs,"env",dev,"...",dev,staging,prod)`                                                           |
-| `tinyflags.EnumMap(fs, name, def, usage, choices...)`  | Generic helper for typed enums with display names, useful for `iota` enums.                                                | `tinyflags.EnumMap(fs,"level",info,"...",tinyflags.Choice("debug",debug),tinyflags.Choice("info",info))`        |
-| `Validate(fn func(v T) error)`                         | Run custom check on parsed value; if `fn` returns non-nil, `Parse` returns an error.                                       | `fs.Int("count",0,"...").Validate(func(n int) error {   if n<0 {return fmt.Errorf("must ≥0")}   return nil }) ` |
-| `Finalize(fn func(v T) T)`                             | Transform the parsed value before storing; e.g. trimming, normalization, applying defaults.                                | `fs.String("name","","...").Finalize(func(s string) string {   return strings.TrimSpace(s) }) `                 |
-| `ValidateAll(fn func([]T) error)`                      | _(slice flags only)_ Validate the complete accumulated slice.                                                              | `fs.IntSlice("ports",nil,"...").ValidateAll(checkPorts)`                                                        |
-| `FinalizeAll(fn func([]T) ([]T, error))`               | _(slice flags only)_ Transform the complete accumulated slice after collection validation.                                 | `fs.StringSlice("names",nil,"...").FinalizeAll(normalizeNames)`                                                 |
-| `ValidateAllWithID(fn func(string, []T) error)`        | _(dynamic slices only)_ Validate the complete slice with its instance ID.                                                  | `http.IntSlice("ports",nil,"...").ValidateAllWithID(checkInstancePorts)`                                        |
-| `FinalizeAllWithID(fn func(string, []T) ([]T, error))` | _(dynamic slices only)_ Transform the complete slice with its instance ID.                                                 | `http.StringSlice("names",nil,"...").FinalizeAllWithID(normalizeInstanceNames)`                                 |
-| `FinalizeDefaultValue()`                               | Run finalization (and slice collection hooks) on default values when the flag is unset.                                    | `fs.String("name","","...").Finalize(strings.TrimSpace).FinalizeDefaultValue() `                                |
-| `FinalizeWithID(fn func(id string, v T) T)`            | _(dynamic only)_ Finalize with access to the instance ID.                                                                  | `http.String("addr","","").FinalizeWithID(func(id, v string) string { return id+":"+v })`                       |
-| `Delimiter(sep string)`                                | _(slice flags only)_ Use a custom separator instead of the default comma when parsing lists.                               | `fs.StringSlice("tags",nil,"...").Delimiter(";")`                                                               |
-| `TrimSpace()`                                          | _(slice flags only)_ Trim leading/trailing whitespace from each parsed item. String slices preserve whitespace by default. | `fs.StringSlice("tags",nil,"...").TrimSpace()`                                                                  |
-| `PreserveSpace()`                                      | _(slice flags only)_ Preserve leading/trailing whitespace in each parsed item. Typed slices trim whitespace by default.    | `fs.IntSlice("ports",nil,"...").PreserveSpace()`                                                                |
-| `AllowEmpty()`                                         | _(slice flags only)_ Allow empty items (e.g. `"a,,b"`).                                                                    |                                                                                                                 |
-| `HideDefault()`                                        | Hide the default value from help output.                                                                                   |                                                                                                                 |
-| `Section(name string)`                                 | Group flags under a section header in help output.                                                                         |                                                                                                                 |
+Use `fs.Enum` for a string with a fixed set of choices. Use `tinyflags.Enum` to keep a named string or integer type. For integer constants with human-readable names, map each name with `Choice`.
+
+```go
+type Level int
+const (
+    Info Level = iota
+    Debug
+)
+
+level := tinyflags.EnumMap(fs, "level", Info, "Log level",
+    tinyflags.Choice("info", Info),
+    tinyflags.Choice("debug", Debug),
+).Value()
+```
+
+With `--level=debug`, `*level` is `Debug`. Use [slice flags](slices.md) to accept multiple values.
+
+## Type-specific methods
+
+- `Choices` restricts allowed values. `Allowed` only lists them in help.
+- [Validation and finalization](validation.md) covers `Validate`, `Finalize`, `FinalizeDefaultValue` and collection hooks.
+- [Slice flags](slices.md) covers delimiters, whitespace and empty values.
+- [Dynamic flags](dynamic-flags.md) covers custom parsers and per-instance hooks.
 
 ## Binding to existing variables
 
-Use the `Var` constructor to bind a flag to an existing variable or struct field.
+Use a constructor ending in `Var` to bind a flag to an existing variable or struct field.
 
 ```go
 var cfg struct {

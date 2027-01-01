@@ -18,26 +18,26 @@ external_links:
   description: Package reference
   hover_text: '{{label}} | {{description}}'
 nav:
-- Home: index.md
-- Getting started: getting-started.md
-- Defining flags:
-  - Flags and types: flags.md
-  - Slice flags: slices.md
-  - Secret flags: secrets.md
-  - Flag groups: groups.md
-  - Dynamic flags: dynamic-flags.md
-- Parsing and configuration:
-  - Parsing arguments: parsing.md
-  - Commands and subcommands: commands.md
+- Introduction:
+  - Overview: index.md
+  - Getting started: getting-started.md
+- Flags:
+  - Types and defaults: flags.md
+  - Slices: slices.md
+  - Secrets: secrets.md
+- Parsing:
+  - Arguments and errors: parsing.md
   - Environment variables: environment.md
-  - Overrides and value origins: overrides.md
+  - Overrides and origins: overrides.md
 - Validation:
-  - Validation and finalization: validation.md
+  - Checks and finalizers: validation.md
+  - Flag groups: groups.md
   - Validator reference: validators.md
-- Reference and examples:
-  - API reference: reference.md
+- Commands: commands.md
+- Advanced:
+  - Dynamic flags: dynamic-flags.md
+  - Help and API reference: reference.md
+- Resources:
   - Examples: examples.md
-
-  - Architecture: architecture.md
-
   - Migration guide: migration.md
+  - Architecture: architecture.md

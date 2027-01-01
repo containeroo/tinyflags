@@ -31,19 +31,11 @@ encryptionKey := fs.Secret("encryption-key", tinyflags.Secret{}, "Raw encryption
     Value()
 ```
 
-`AtLeast` and `AtMost` provide one-sided inclusive bounds. `Between` is inclusive
-and panics when its minimum is greater than its maximum. Numeric validators also
-support named numeric types such as `time.Duration`.
+`AtLeast` and `AtMost` provide one-sided inclusive bounds. `Between` is inclusive and panics when its minimum is greater than its maximum. Numeric validators also support named numeric types such as `time.Duration`.
 
-`MinLength`, `MaxLength`, `ExactLength`, and `LengthBetween` use Go's `len`
-to count bytes, not Unicode characters. For example, `ExactLength(2)` accepts
-`"é"`. All four panic on negative bounds; `LengthBetween` also panics when
-its minimum exceeds its maximum. Zero and equal bounds are valid.
+`MinLength`, `MaxLength`, `ExactLength`, and `LengthBetween` use Go's `len` to count bytes, not Unicode characters. For example, `ExactLength(2)` accepts `"é"`. All four panic on negative bounds; `LengthBetween` also panics when its minimum exceeds its maximum. Zero and equal bounds are valid.
 
-`Optional` skips the wrapped validator only when the value equals the type's
-zero value, such as `""`, `0`, or `false`. For an optional fixed-length value,
-use `tinyflags.Optional(tinyflags.ExactLength(32))`. An encoded key must be decoded
-and validated separately if the constraint applies to its decoded length.
+`Optional` skips the wrapped validator only when the value equals the type's zero value, such as `""`, `0`, or `false`. For an optional fixed-length value, use `tinyflags.Optional(tinyflags.ExactLength(32))`. An encoded key must be decoded and validated separately if the constraint applies to its decoded length.
 
 ## Collection validators
 

@@ -1,74 +1,26 @@
 # Flag groups
 
-When certain flags must be used **together**, or must be **exclusive**, tinyflags makes that easy.
-
-## Require-together groups
-
-You can define a group where **either all or none** of the flags must be set:
+Use `AllOrNone` for options that must appear together and `OneOfGroup` for alternatives. A database client might accept either a Unix socket or a host and port pair.
 
 ```go
-email := fs.String("email", "", "User email").
-    AllOrNone("authpair").
-    Value()
-
-password := fs.String("password", "", "User password").
-    AllOrNone("authpair").
-    Value()
+fs.String("host", "", "Server host").AllOrNone("tcp")
+fs.Int("port", 0, "Server port").AllOrNone("tcp")
+fs.String("socket", "", "Unix socket").OneOfGroup("endpoint")
+fs.GetOneOfGroup("endpoint").Required()
+fs.AttachGroupToOneOf("endpoint", "tcp")
 ```
 
-## Mutual-exclusion groups
+| Arguments | Result |
+| --- | --- |
+| `--socket=/tmp/db.sock` | Unix socket |
+| `--host=localhost --port=5432` | TCP connection |
+| `--host=localhost` | Missing port |
+| `--socket=/tmp/db.sock --host=localhost --port=5432` | Conflicting endpoints |
+| No arguments | Missing endpoint |
 
-You can define a group where **only one** of the flags (or groups!) may be set:
+Without `Required()` on the one-of group, the user can omit both alternatives. Requiring the TCP group itself would make a socket alone invalid.
 
-```go
-bearer := fs.String("bearer-token", "", "Bearer token").
-    OneOfGroup("authmethod").
-    Value()
-
-fs.GetOneOfGroup("authmethod").
-    Title("Authentication Method").
-    Required().
-    AddGroup(fs.GetAllOrNoneGroup("authpair")) // <-- email+password
-```
-
-By default, a one-of group permits zero or one selection. Calling `Required()` on the group makes one selection mandatory. An all-or-none group can itself be required with `fs.GetAllOrNoneGroup("authpair").Required()`, but do not do that when it is intended to be an alternative to a bearer token.
-
-This example enforces:
-
-- Either `--email` and `--password` **together**, or
-- `--bearer-token`, but **not both**
-
-### Valid combinations
-
-```text
-# Valid:
---email=user --password=secret
---bearer-token=abc123
-
-# Invalid:
---email=user                ❌ password missing
---email=user --bearer-token=abc123 ❌ both auth methods
-```
-
-### Illustrative help output
-
-```text
-Usage: app [flags]
-
-Flags:
-  --email EMAIL         User email (Group: Authentication Method) (AllOrNone: authpair)
-  --password PASSWORD   User password (Group: Authentication Method) (AllOrNone: authpair)
-  --bearer-token TOKEN  Bearer token (Group: Authentication Method)
-
-Authentication Method
-(Exactly one required)
-  --bearer-token TOKEN
-  [--email, --password] (Required together)
-
-authpair
-  --email EMAIL
-  --password PASSWORD
-```
+[Run the grouped options example](examples.md#grouped-options).
 
 ## Multiple one-of groups
 

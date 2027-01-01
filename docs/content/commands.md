@@ -1,39 +1,20 @@
 # Commands
 
-`Command` lets you build subcommand trees with local flags and inherited globals. If you want parsing to fail unless a subcommand is chosen, call `RequireCommand()`.
-
-Commands inherit the nearest explicitly configured `EnvPrefix`, including when it
-is set after creating subcommands. `child.EnvPrefix("SERVER")` replaces the prefix
-for that subtree; `child.EnvPrefix("")` stops inheritance and disables automatic
-env lookup for that subtree. Explicit per-flag `.Env("KEY")` still works.
-A command's own `Globals()` inherits its prefix, while ancestor globals keep their
-owning command's prefix. You can override the prefix on `Globals()` separately.
-
-Subcommands without an explicit prefix read environment variables using their ancestor's prefix.
+Use `RequireCommand` when the root has no action of its own. A missing command returns a `CommandRequired` error with help for that command.
 
 ```go
-app := tinyflags.NewCommand("app", tinyflags.ExitOnError).RequireCommand()
+app := tinyflags.NewCommand("app", tinyflags.ContinueOnError).RequireCommand()
 app.Command("serve", "Run the server")
 
 if err := app.Parse(os.Args[1:]); err != nil {
-    fmt.Fprintln(os.Stderr, err)
-    os.Exit(1)
-}
-```
-
-If parsing fails because a required subcommand is missing, you can detect that and render contextual command help:
-
-```go
-if err := app.Parse(os.Args[1:]); err != nil {
-    switch {
-    case tinyflags.IsHelpRequested(err), tinyflags.IsVersionRequested(err):
-        return err
-    case tinyflags.IsCommandRequired(err):
-        help, _ := tinyflags.HelpText(err)
-        return fmt.Errorf("%s\n\n%s", err, help)
-    default:
-        return err
+    if tinyflags.IsHelpRequested(err) || tinyflags.IsVersionRequested(err) {
+        fmt.Println(err)
+        return nil
     }
+    if help, ok := tinyflags.HelpText(err); ok {
+        return fmt.Errorf("%w\n%s", err, help)
+    }
+    return err
 }
 ```
 
@@ -48,12 +29,15 @@ port := serve.Int("port", 8080, "Listen port").Value()
 
 For `app --verbose serve --port=9090`, `verbose` and `port` are bound to their respective scopes. Use `SelectedCommand()` after parsing to identify the selected command. Nested command scopes can register their own persistent flags with `Globals()`.
 
+## Nested commands
+
+A child inherits the nearest configured `EnvPrefix`, even if you set it after registering the child. Use `child.EnvPrefix("SERVER")` to replace it or `child.EnvPrefix("")` to stop automatic lookup. An explicit `Env("KEY")` still works. Inherited globals keep the prefix of the flag set that owns them.
+
+Try the [nested command example](examples.md#nested-commands) to see how `cluster node drain` resolves a cluster-wide region and a local node name.
+
 ## Positional argument hooks
 
-Commands inherit the `FlagSet` positional hooks, including `SetPositionalValidateAll`
-and `SetPositionalFinalizeAll`. Each participating flag set processes its own
-positional slice. See [Parsing and positional arguments](parsing.md) for the
-execution order and an IP-address deduplication example.
+Commands inherit the `FlagSet` positional hooks, including `SetPositionalValidateAll` and `SetPositionalFinalizeAll`. Each participating flag set processes its own positional slice. See [Parsing and positional arguments](parsing.md) for the execution order and an IP-address deduplication example.
 
 ## Typed execution
 
@@ -78,6 +62,15 @@ return runner.Run(ctx)
 
 See the [typed commands example](https://github.com/containeroo/tinyflags/tree/main/examples/typed-commands) for a complete factory that copies positional arguments.
 
+## Choosing a handler
+
+| Method | When to use it |
+| --- | --- |
+| `RunFunc` | Run immediately and read bound values in a typed function. |
+| `Build` | Copy configuration into a runner you can keep across parses. |
+| `Run` | Bind flag pointers to the parameters of an existing function. Reflection checks the bindings at parse time. |
+| `BuildCommand` | Adapt an existing factory that returns a concrete runner, with or without an error. |
+
 ## Command API
 
 | Method                                                         | Description                                                                           |
@@ -93,10 +86,6 @@ See the [typed commands example](https://github.com/containeroo/tinyflags/tree/m
 | `WriteHelp(w io.Writer)`                                       | Write rendered help for the selected command when available, otherwise the receiver.  |
 | `Parse(args)`                                                  | Parse flags and select the active command.                                            |
 | `SelectedCommand()`                                            | Return the selected leaf command from the last parse.                                 |
-| `RunFunc(fn)`                                                  | Register a typed handler that reads the current flags.                                |
-| `Build(fn)`                                                    | Create a runner after parsing succeeds.                                               |
-| `Run(handler, bindings...)`                                    | Bind parsed arguments to a handler using reflection.                                  |
-| `BuildCommand(builder)`                                        | Accept a factory returning a concrete runner with an optional error.                  |
 | `ParseRunner(args)`                                            | Parse and build the selected runner.                                                  |
 
 ## Keeping a runner across parses

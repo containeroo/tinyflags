@@ -1,12 +1,8 @@
-# Value provenance
+# Overrides and value origins
 
-`Overrides()` contains only explicitly provided CLI or environment values.
+Use `fs.Origin("port")` to find out where a value came from. Use `fs.Overrides()` to merge only explicit inputs into a configuration loaded from another source. A user who passes `--port=8080` creates an override even if 8080 is the default.
 
-- `Overrides()` reports values provided by CLI or env, not untouched defaults. Each entry contains both the reporting value and its exact `ValueOrigin`.
-- `Overrides().Values()` projects only reporting values, `Overrides().Origins()` projects only origins, and `Origin(name)` also reports `Default` for untouched values.
-- CLI origins contain only the flag spelling, never its value, so sensitive `--token=...` input is reported as `--token`.
-
-For example:
+`Overrides().Values()` returns reporting values with masks applied. `Overrides().Origins()` returns the corresponding sources. An untouched flag has a `Default` origin and no override entry. A CLI origin records the spelling, such as `-p`, without the argument value.
 
 ```go
 fs := tinyflags.NewFlagSet("app", tinyflags.ContinueOnError)
@@ -32,11 +28,4 @@ fmt.Println(fs.Origin("mode"))        // Default
 
 ## Masking sensitive values
 
-Register a mask using `.OverriddenValueMaskFn(...)` to protect the reporting value. Masking affects `Overrides()` and its `Values()` projection, not the parsed value. Never log raw arguments or unmasked secrets.
-
-```go
-fs.String("token", "", "API token").
-    OverriddenValueMaskFn(func(any) any { return "[redacted]" })
-```
-
-Origins are safe to display as flag or environment key names, but values are not automatically redacted. See [the API reference](reference.md) for masking helpers.
+Use [secret flags](secrets.md) for credentials. For a value such as a connection URL, `OverriddenValueMaskFn` changes the reporting value without changing the value used by your application. Check the mask before logging overrides. Never log raw arguments.

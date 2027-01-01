@@ -20,7 +20,7 @@ func main() {
 
     if err := fs.Parse(os.Args[1:]); err != nil {
         if tinyflags.IsHelpRequested(err) {
-            fmt.Println(err)
+            fmt.Print(err)
             return
         }
         fmt.Fprintln(os.Stderr, err)
@@ -42,54 +42,28 @@ func main() {
 
 ```text
 a: port=8080, timeout=30s
-b: port=9090, timeout=1m
+b: port=9090, timeout=1m0s
 ```
 
-### Disable slice splitting
+## Disable slice splitting
 
-Call `.NoSplit()` on any static or dynamic slice to pass each flag input to its
-parser as one string. For example, `fs.StringSlice("value", nil, "Values").NoSplit()`
-parses `--value=a,b --value=c,d` as `[]string{"a,b", "c,d"}`.
-Whitespace handling and `AllowEmpty()` still apply. Calling `.Delimiter(sep)`
-after `.NoSplit()` enables splitting again.
+Call `.NoSplit()` on any static or dynamic slice to pass each flag input to its parser as one string. For example, `fs.StringSlice("value", nil, "Values").NoSplit()` parses `--value=a,b --value=c,d` as `[]string{"a,b", "c,d"}`. Whitespace handling and `AllowEmpty()` still apply. Calling `.Delimiter(sep)` after `.NoSplit()` enables splitting again.
 
-Custom dynamic slice parsers can use `.NoSplit()` to handle their own separators:
+## Custom dynamic slices
+
+`DynamicSlice` accepts a parser that returns several values from one input and a formatter for each element. This example accepts paths separated by the operating system’s path list separator. `NoSplit` passes the whole argument to `filepath.SplitList`.
 
 ```go
-tinyflags.DynamicSlice(httpGroup, "expected-status-codes", []int{200},
-    "Expected HTTP status codes", httputils.ParseStatusCodes, strconv.Itoa).
-    NoSplit()
+worker := fs.DynamicGroup("worker")
+paths := tinyflags.DynamicSlice(worker, "path", []string{}, "Search path",
+    func(raw string) ([]string, error) {
+        return filepath.SplitList(raw), nil
+    },
+    func(path string) string { return path },
+).NoSplit()
 ```
 
-### Custom dynamic slices
-
-Use `tinyflags.DynamicSlice` for a parser with signature `func(string) ([]T, error)`
-that expands one input into multiple elements, such as HTTP status ranges:
-
-```go
-httpGroup := fs.DynamicGroup("http")
-tinyflags.DynamicSlice(
-    httpGroup,
-    "expected-status-codes",
-    []int{200},
-    "Expected HTTP status codes",
-    httputils.ParseStatusCodes,
-    strconv.Itoa,
-)
-
-// After parsing --http.web.expected-status-codes=200-299,304:
-codes := tinyflags.GetOrDefaultDynamic[[]int](httpGroup, "web", "expected-status-codes")
-```
-
-Here, `httputils.ParseStatusCodes` is your parser and `strconv.Itoa` formats each
-integer. Each comma-separated chunk is trimmed and passed to the parser; its
-results are appended in order. Repeated flags append more elements. The returned
-handle supports `Delimiter`, `PreserveSpace`, `Validate`, `Choices`, and finalizers,
-with validation and finalization applied to each expanded element. Unset IDs use
-the default; a successful empty expansion stores an empty slice.
-Use `ValidateAll`, `FinalizeAll`, `ValidateAllWithID`, and `FinalizeAllWithID`
-for complete per-instance slices after all input has been collected. See
-[Validation and finalization](validation.md#collection-hooks-for-slice-flags).
+On Unix, `--worker.api.path=/bin:/usr/bin` gives `paths.Get("api")` two entries. See [collection hooks](validation.md#collection-hooks-for-slice-flags) for validation across entries.
 
 ## Dynamic flag accessors
 
