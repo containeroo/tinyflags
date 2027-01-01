@@ -76,7 +76,7 @@ if err != nil {
 return runner.Run(ctx)
 ```
 
-See the [typed commands example](https://github.com/containeroo/tinyflags/tree/main/examples/typedcommands) for a complete program, including cancellation and graceful HTTP shutdown.
+See the [typed commands example](https://github.com/containeroo/tinyflags/tree/main/examples/typed-commands) for a complete factory that copies positional arguments.
 
 ## Command API
 

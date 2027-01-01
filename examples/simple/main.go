@@ -7,21 +7,14 @@ import (
 	"github.com/containeroo/tinyflags"
 )
 
-// main demonstrates basic tinyflags usage.
+// main reads a name, an explicit boolean and a repeatable counter.
 func main() {
-	fs := tinyflags.NewFlagSet("hello", tinyflags.ContinueOnError)
+	fs := tinyflags.NewFlagSet("simple", tinyflags.ContinueOnError)
+	fs.NoPositional()
 
 	name := fs.String("name", "world", "Who to greet").Value()
-
-	silent := fs.Bool("silent", false, "Silent mode").
-		Strict().
-		Value()
-
-	debug := fs.Bool("debug", false, "Enable debug logging").Value()
-
-	verbose := fs.Counter("verbose", 0, "Enable verbose logging").
-		Short("v").
-		Value()
+	silent := fs.Bool("silent", false, "Suppress the greeting").Strict().Value()
+	verbose := fs.Counter("verbose", 0, "Increase verbosity").Short("v").Value()
 
 	if err := fs.Parse(os.Args[1:]); err != nil {
 		if tinyflags.IsHelpRequested(err) {
@@ -32,8 +25,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Printf("Hello, %s!\n", *name)
-	fmt.Printf("verbosity: %d\n", *verbose)
-	fmt.Printf("debug: %t\n", *debug)
-	fmt.Printf("silent: %t\n", *silent)
+	if *verbose > 0 {
+		fmt.Println("verbosity:", *verbose)
+	}
+	if !*silent {
+		fmt.Printf("Hello, %s!\n", *name)
+	}
 }

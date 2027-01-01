@@ -7,32 +7,18 @@ import (
 	"github.com/containeroo/tinyflags"
 )
 
-// main demonstrates grouped flag constraints.
+// main accepts a Unix socket or a host and port pair.
 func main() {
 	fs := tinyflags.NewFlagSet("groups", tinyflags.ContinueOnError)
-	fs.Description("Choose exactly one authentication method.")
+	fs.NoPositional()
 
-	email := fs.String("email", "", "Login email").
-		AllOrNone("password-auth")
-	password := fs.String("password", "", "Login password").
-		AllOrNone("password-auth")
-	bearer := fs.String("bearer-token", "", "Bearer token").
-		OneOfGroup("auth")
+	host := fs.String("host", "", "Server host").AllOrNone("tcp").Value()
+	port := fs.Int("port", 0, "Server port").AllOrNone("tcp").Value()
+	socket := fs.String("socket", "", "Unix socket").OneOfGroup("endpoint")
+	fs.GetOneOfGroup("endpoint").Required()
+	fs.AttachGroupToOneOf("endpoint", "tcp")
 
-	fs.GetOneOfGroup("auth").
-		Required().
-		Title("Authentication Method")
-	fs.AttachGroupToOneOf("auth", "password-auth")
-
-	args := os.Args[1:]
-	if len(args) == 0 {
-		args = []string{
-			"--email=alice@example.com",
-			"--password=super-secret",
-		}
-	}
-
-	if err := fs.Parse(args); err != nil {
+	if err := fs.Parse(os.Args[1:]); err != nil {
 		if tinyflags.IsHelpRequested(err) {
 			fmt.Print(err)
 			return
@@ -41,12 +27,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	switch {
-	case email.Changed():
-		fmt.Printf("auth method: password\nemail: %s\npassword length: %d\n", *email.Value(), len(*password.Value()))
-	case bearer.Changed():
-		fmt.Printf("auth method: bearer\nbearer token prefix: %.6s...\n", *bearer.Value())
-	default:
-		fmt.Println("auth method: none")
+	if socket.Changed() {
+		fmt.Println(*socket.Value())
+		return
 	}
+	fmt.Printf("%s:%d\n", *host, *port)
 }

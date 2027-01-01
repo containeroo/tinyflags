@@ -1,72 +1,189 @@
 # Examples
 
-Clone the repository to run the examples against the checked-out source:
+Run these commands from the repository root. Add `--help` to any example to see its options. The output below assumes a clean environment.
+
+## Greeting and verbosity
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/simple/main.go)
 
 ```sh
-git clone https://github.com/containeroo/tinyflags.git
-cd tinyflags
+go run ./examples/simple --name Ada -vv --silent=false
 ```
 
-## Simple
-
-Basic flags, strict booleans and verbosity counters. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/simple).
-
-```sh
-go run ./examples/simple --help
+```text
+verbosity: 2
+Hello, Ada!
 ```
 
-## Advanced
+## Positive and negative switches
 
-Sections, slices, defaults and finalizers. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/advanced).
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/toggle/main.go)
 
 ```sh
-go run ./examples/advanced --help
+go run ./examples/toggle --no-debug
 ```
 
-## Commands
-
-Nested commands and inherited globals. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/commands).
-
-```sh
-go run ./examples/commands --help
+```text
+debug enabled: false (source: Flag · --no-debug)
 ```
 
-## Subsubcommands
+## Repeated lists
 
-Deeper subcommand trees. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/subsubcommands).
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/slices/main.go)
 
 ```sh
-go run ./examples/subsubcommands --help
+go run ./examples/slices --tag=red,blue --tag=green
 ```
 
-## Typedcommands
-
-Typed runners and graceful cancellation. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/typedcommands).
-
-```sh
-go run ./examples/typedcommands --help
+```text
+[red blue green]
 ```
 
-## Dynamic
+## Help sections and default finalization
 
-Dynamic flag groups and per-instance finalizers. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/dynamic).
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/sections/main.go)
 
 ```sh
-go run ./examples/dynamic --help
+go run ./examples/sections --port=9000
 ```
 
-## Groups
-
-Mutually exclusive and require-together flags. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/groups).
-
-```sh
-go run ./examples/groups --help
+```text
+data on port 9000
 ```
 
-## Toggle
+## Command-line precedence
 
-Paired boolean flags and explicit changes. [Source](https://github.com/containeroo/tinyflags/tree/main/examples/toggle).
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/environment/main.go)
 
 ```sh
-go run ./examples/toggle --help
+APP_PORT=8000 go run ./examples/environment -p 9090
+```
+
+```text
+9090 (Flag · -p)
+```
+
+## Old flag names
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/aliases/main.go)
+
+```sh
+go run ./examples/aliases --address=db.internal
+```
+
+```text
+host=db.internal (Flag · --address)
+```
+
+## Environment fallback
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/aliases/main.go)
+
+```sh
+OLD_HOST=legacy.internal go run ./examples/aliases
+```
+
+```text
+host=legacy.internal (Environment · OLD_HOST)
+```
+
+## Explicit overrides
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/overrides/main.go)
+
+```sh
+go run ./examples/overrides -p 8080
+```
+
+```text
+db.internal:8080
+```
+
+## Redacted output
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/secrets/main.go)
+
+```sh
+APP_TOKEN=sample go run ./examples/secrets
+```
+
+```text
+token=[REDACTED] (Environment · APP_TOKEN)
+```
+
+## Conditional requirements
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/validation/main.go)
+
+```sh
+go run ./examples/validation --tls --cert=server.crt --key=server.key
+```
+
+```text
+port=8080 tls=true
+```
+
+## Grouped options
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/groups/main.go)
+
+```sh
+go run ./examples/groups --host=localhost --port=5432
+```
+
+```text
+localhost:5432
+```
+
+## Service instances
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/dynamic/main.go)
+
+```sh
+go run ./examples/dynamic --svc.api.addr=10.0.0.1 --svc.api.port=80,443 --svc.worker.addr=10.0.0.2
+```
+
+```text
+api: 10.0.0.1 [80 443]
+worker: 10.0.0.2 []
+```
+
+## Command handlers
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/commands/main.go)
+
+```sh
+go run ./examples/commands greet --prefix=Welcome --name=Ada
+```
+
+```text
+Welcome, Ada!
+```
+
+## Nested commands
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/nested-commands/main.go)
+
+```sh
+go run ./examples/nested-commands cluster node drain --region=eu --name=worker-2 --force
+```
+
+```text
+selected command: app cluster node drain
+verbose: false
+region: eu
+node: worker-2
+force: true
+```
+
+## Typed runners
+
+[Source](https://github.com/containeroo/tinyflags/blob/main/examples/typed-commands/main.go)
+
+```sh
+go run ./examples/typed-commands send --queue=images a.png b.png
+```
+
+```text
+images: [a.png b.png]
 ```
