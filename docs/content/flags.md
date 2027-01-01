@@ -116,3 +116,19 @@ fmt.Printf("debug: %t (set: %v)\n", enabled, set)
 ## Secret flags
 
 See [Secret flags](secrets.md) for secret values, validation and custom masks.
+
+## Static aliases and dependencies
+
+```go
+tls := fs.Bool("tls", false, "Enable TLS").ConflictsWith("plain").Value()
+fs.Bool("plain", false, "Use plain HTTP")
+fs.String("cert", "", "Certificate path").
+    Alias("certificate").
+    RequiredIf(func() bool { return *tls }).
+    Requires("key")
+fs.String("key", "", "Private key path")
+```
+
+`RequiredIf` evaluates the predicate after values have been loaded and finalized. It checks presence. Use `NotBlank` to reject an empty path. `Requires` and `ConflictsWith` take canonical names from the same flag set. They count explicit values, including `--plain=false`. Dynamic fields support `Requires` within the same instance.
+
+Use [environment aliases](environment.md#precedence) to migrate an environment key independently of the CLI spelling.
