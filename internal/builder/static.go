@@ -2,10 +2,6 @@ package builder
 
 import "github.com/containeroo/tinyflags/internal/core"
 
-type shortAliasRegistry interface {
-	RegisterShort(alias string, target *core.BaseFlag)
-}
-
 // StaticFlag provides common builder methods for scalar and slice flags.
 // The Self type parameter allows fluent methods to return the concrete flag type.
 type StaticFlag[T any, Self any] struct {
@@ -14,7 +10,7 @@ type StaticFlag[T any, Self any] struct {
 	self Self     // Concrete flag for fluent returns.
 }
 
-// NewStaticFlag returns a DefaultFlag ready for embedding.
+// NewStaticFlag binds metadata and a destination to a concrete flag builder.
 // Pass the concrete flag as self to keep fluent chaining on that type.
 func NewStaticFlag[T any, Self any](reg core.Registry, bf *core.BaseFlag, ptr *T, self Self) StaticFlag[T, Self] {
 	return StaticFlag[T, Self]{meta: flagMeta{registry: reg, bf: bf}, ptr: ptr, self: self}
@@ -27,9 +23,7 @@ func (b *StaticFlag[T, Self]) Short(s string) Self {
 	if len([]rune(s)) != 1 {
 		panic("Short: alias must be exactly one character")
 	}
-	if registry, ok := b.meta.registry.(shortAliasRegistry); ok {
-		registry.RegisterShort(s, b.meta.bf)
-	}
+	b.meta.registry.RegisterShort(s, b.meta.bf)
 	b.meta.bf.Short = s
 	return b.self
 }

@@ -4,6 +4,7 @@ package core
 type Registry interface {
 	RegisterFlag(name string, bf *BaseFlag)
 	RegisterAlias(name string, flag *BaseFlag)
+	RegisterShort(alias string, target *BaseFlag)
 	GetOneOfGroup(name string) *OneOfGroupGroup
 	OneOfGroups() []*OneOfGroupGroup
 	DefaultDelimiter() string
