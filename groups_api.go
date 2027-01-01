@@ -1,7 +1,6 @@
 package tinyflags
 
 import (
-	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/dynamic"
 )
 
@@ -16,70 +15,70 @@ func (f *FlagSet) AttachGroupToOneOf(group, name string) {
 }
 
 // OneOfGroups returns all registered one-of groups.
-func (f *FlagSet) OneOfGroups() []*core.OneOfGroupGroup { return f.impl.OneOfGroups() }
+func (f *FlagSet) OneOfGroups() []*OneOfGroup { return f.impl.OneOfGroups() }
 
 // AddOneOfGroup registers a one-of group.
-func (f *FlagSet) AddOneOfGroup(name string, g *core.OneOfGroupGroup) {
+func (f *FlagSet) AddOneOfGroup(name string, g *OneOfGroup) {
 	f.impl.AddOneOfGroup(name, g)
 }
 
 // GetOneOfGroup retrieves or creates a named one-of group.
-func (f *FlagSet) GetOneOfGroup(name string) *core.OneOfGroupGroup {
+func (f *FlagSet) GetOneOfGroup(name string) *OneOfGroup {
 	return f.impl.GetOneOfGroup(name)
 }
 
 // AttachToOneOfGroup attaches a static flag to a one-of group.
-func (f *FlagSet) AttachToOneOfGroup(flag *core.BaseFlag, group string) {
+func (f *FlagSet) AttachToOneOfGroup(flag *StaticFlag, group string) {
 	f.impl.AttachToOneOfGroup(flag, group)
 }
 
 // AllOrNoneGroups returns all registered all-or-none groups.
-func (f *FlagSet) AllOrNoneGroups() []*core.AllOrNoneGroup {
+func (f *FlagSet) AllOrNoneGroups() []*AllOrNoneGroup {
 	return f.impl.AllOrNoneGroups()
 }
 
 // AddAllOrNoneGroup registers an all-or-none group.
-func (f *FlagSet) AddAllOrNoneGroup(name string, g *core.AllOrNoneGroup) {
+func (f *FlagSet) AddAllOrNoneGroup(name string, g *AllOrNoneGroup) {
 	f.impl.AddAllOrNoneGroup(name, g)
 }
 
 // GetAllOrNoneGroup retrieves or creates a named all-or-none group.
-func (f *FlagSet) GetAllOrNoneGroup(name string) *core.AllOrNoneGroup {
+func (f *FlagSet) GetAllOrNoneGroup(name string) *AllOrNoneGroup {
 	return f.impl.GetAllOrNoneGroup(name)
 }
 
 // AttachToAllOrNoneGroup attaches a flag to an all-or-none group.
-func (f *FlagSet) AttachToAllOrNoneGroup(flag *core.BaseFlag, group string) {
+func (f *FlagSet) AttachToAllOrNoneGroup(flag *StaticFlag, group string) {
 	f.impl.AttachToAllOrNoneGroup(flag, group)
 }
 
 // LookupFlag retrieves a static flag by name.
-func (f *FlagSet) LookupFlag(name string) *core.BaseFlag {
+func (f *FlagSet) LookupFlag(name string) *StaticFlag {
 	return f.impl.LookupFlag(name)
 }
 
 // DynamicGroup registers or retrieves a dynamic group by name.
-func (f *FlagSet) DynamicGroup(name string) *dynamic.Group {
+func (f *FlagSet) DynamicGroup(name string) *DynamicGroup {
 	return f.impl.DynamicGroup(name)
 }
 
 // DynamicGroups returns all dynamic groups in registration order.
-func (f *FlagSet) DynamicGroups() []*dynamic.Group {
+func (f *FlagSet) DynamicGroups() []*DynamicGroup {
 	return f.impl.DynamicGroups()
 }
 
 // GetDynamic retrieves the value for a dynamic flag by group, id, and field name.
-func GetDynamic[T any](group *dynamic.Group, id, flag string) (T, error) {
+func GetDynamic[T any](group *DynamicGroup, id, flag string) (T, error) {
 	return dynamic.Get[T](group, id, flag)
 }
 
 // MustGetDynamic retrieves the value for a dynamic flag or panics.
-func MustGetDynamic[T any](group *dynamic.Group, id, flag string) T {
+func MustGetDynamic[T any](group *DynamicGroup, id, flag string) T {
 	return dynamic.MustGet[T](group, id, flag)
 }
 
 // GetOrDefaultDynamic returns the value for a dynamic flag or its default.
-func GetOrDefaultDynamic[T any](group *dynamic.Group, id, flag string) T {
+func GetOrDefaultDynamic[T any](group *DynamicGroup, id, flag string) T {
 	return dynamic.GetOrDefault[T](group, id, flag)
 }
 
@@ -88,8 +87,8 @@ func GetOrDefaultDynamic[T any](group *dynamic.Group, id, flag string) T {
 // elements. Whitespace is trimmed by default; use PreserveSpace to disable it.
 // Repeated flags append elements. Validation and finalization run per element.
 // The formatter formats individual elements, including defaults in help output.
-func DynamicSlice[T any](group *dynamic.Group, field string, def []T, usage string,
+func DynamicSlice[T any](group *DynamicGroup, field string, def []T, usage string,
 	parse func(string) ([]T, error), format func(T) string,
-) *dynamic.SliceFlag[T] {
+) *DynamicSliceFlag[T] {
 	return dynamic.RegisterSlice(group, field, def, usage, parse, format)
 }

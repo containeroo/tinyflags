@@ -8,8 +8,6 @@ import (
 
 	"github.com/containeroo/tinyflags/internal/dynamic"
 	"github.com/containeroo/tinyflags/internal/engine"
-	"github.com/containeroo/tinyflags/internal/scalar"
-	"github.com/containeroo/tinyflags/internal/slice"
 )
 
 type enumValue interface {
@@ -31,7 +29,7 @@ func Choice[T enumValue](name string, value T) EnumChoice[T] {
 
 // EnumVar defines a typed enum flag and binds it to the given pointer.
 // Only values listed in allowed are accepted.
-func EnumVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, allowed ...T) *scalar.ScalarFlag[T] {
+func EnumVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, allowed ...T) *ScalarFlag[T] {
 	flag := engine.RegisterStaticScalar(
 		f.impl,
 		ptr,
@@ -46,12 +44,12 @@ func EnumVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, 
 
 // Enum defines a typed enum flag and returns its handle.
 // Only values listed in allowed are accepted.
-func Enum[T enumValue](f *FlagSet, name string, def T, usage string, allowed ...T) *scalar.ScalarFlag[T] {
+func Enum[T enumValue](f *FlagSet, name string, def T, usage string, allowed ...T) *ScalarFlag[T] {
 	return EnumVar(f, new(T), name, def, usage, allowed...)
 }
 
 // EnumSliceVar defines a typed enum slice bound to ptr and restricts its elements to allowed values.
-func EnumSliceVar[T enumValue](f *FlagSet, ptr *[]T, name string, def []T, usage string, allowed ...T) *slice.SliceFlag[T] {
+func EnumSliceVar[T enumValue](f *FlagSet, ptr *[]T, name string, def []T, usage string, allowed ...T) *SliceFlag[T] {
 	return engine.RegisterStaticSlice(
 		f.impl,
 		ptr,
@@ -66,18 +64,18 @@ func EnumSliceVar[T enumValue](f *FlagSet, ptr *[]T, name string, def []T, usage
 }
 
 // EnumSlice defines a typed enum slice and returns its handle.
-func EnumSlice[T enumValue](f *FlagSet, name string, def []T, usage string, allowed ...T) *slice.SliceFlag[T] {
+func EnumSlice[T enumValue](f *FlagSet, name string, def []T, usage string, allowed ...T) *SliceFlag[T] {
 	return EnumSliceVar(f, new([]T), name, def, usage, allowed...)
 }
 
 // DynamicEnum defines a typed enum flag on a dynamic group.
 // Only values listed in allowed are accepted.
-func DynamicEnum[T enumValue](g *DynamicGroup, field string, def T, usage string, allowed ...T) *dynamic.ScalarFlag[T] {
+func DynamicEnum[T enumValue](g *DynamicGroup, field string, def T, usage string, allowed ...T) *DynamicScalarFlag[T] {
 	return dynamic.Enum(g, field, def, usage, allowed...)
 }
 
 // EnumMapVar defines a typed enum flag with user-facing names and binds it to the given pointer.
-func EnumMapVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, choices ...EnumChoice[T]) *scalar.ScalarFlag[T] {
+func EnumMapVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage string, choices ...EnumChoice[T]) *ScalarFlag[T] {
 	parse, format, allowed := enumChoiceHooks(choices)
 	flag := engine.RegisterStaticScalar(f.impl, ptr, name, usage, def, parse, format)
 	flag.Allowed(allowed...)
@@ -85,12 +83,12 @@ func EnumMapVar[T enumValue](f *FlagSet, ptr *T, name string, def T, usage strin
 }
 
 // EnumMap defines a typed enum flag with user-facing names and returns its handle.
-func EnumMap[T enumValue](f *FlagSet, name string, def T, usage string, choices ...EnumChoice[T]) *scalar.ScalarFlag[T] {
+func EnumMap[T enumValue](f *FlagSet, name string, def T, usage string, choices ...EnumChoice[T]) *ScalarFlag[T] {
 	return EnumMapVar(f, new(T), name, def, usage, choices...)
 }
 
 // DynamicEnumMap defines a typed enum flag with user-facing names on a dynamic group.
-func DynamicEnumMap[T enumValue](g *DynamicGroup, field string, def T, usage string, choices ...EnumChoice[T]) *dynamic.ScalarFlag[T] {
+func DynamicEnumMap[T enumValue](g *DynamicGroup, field string, def T, usage string, choices ...EnumChoice[T]) *DynamicScalarFlag[T] {
 	return dynamic.EnumMap(g, field, def, usage, dynamicEnumChoices(choices)...)
 }
 

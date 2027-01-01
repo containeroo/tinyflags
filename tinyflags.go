@@ -4,6 +4,8 @@ package tinyflags
 
 import (
 	"errors"
+	"github.com/containeroo/tinyflags/internal/scalar"
+	"github.com/containeroo/tinyflags/internal/slice"
 
 	"github.com/containeroo/tinyflags/internal/core"
 	"github.com/containeroo/tinyflags/internal/dynamic"
@@ -139,3 +141,27 @@ type DynamicField = dynamic.Field
 
 // DynamicOneOfGroup enforces a field choice independently for each active dynamic instance.
 type DynamicOneOfGroup = dynamic.OneOfGroup
+
+// ScalarFlag configures a single value of type T.
+type ScalarFlag[T any] = scalar.ScalarFlag[T]
+
+// SliceFlag configures a list of values of type T.
+type SliceFlag[T any] = slice.SliceFlag[T]
+
+// DynamicScalarFlag configures a scalar field for each group instance.
+type DynamicScalarFlag[T any] = dynamic.ScalarFlag[T]
+
+// DynamicSliceFlag configures a list field for each group instance.
+type DynamicSliceFlag[T any] = dynamic.SliceFlag[T]
+
+// OneOfGroup describes mutually exclusive flags.
+type OneOfGroup = core.OneOfGroupGroup
+
+// AllOrNoneGroup describes flags that must be supplied together.
+type AllOrNoneGroup = core.AllOrNoneGroup
+
+// BoolFlag configures a boolean flag and its strict mode.
+type BoolFlag = scalar.BoolFlag
+
+// CounterFlag counts repeated occurrences of a flag.
+type CounterFlag = scalar.CounterFlag
