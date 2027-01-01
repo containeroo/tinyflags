@@ -142,7 +142,7 @@ func (s *StaticFlag[T, Self]) HideDefault() Self {
 	return s.self
 }
 
-// Requires marks this flag as required by the given flag.
+// Requires names the other flags that must be set when this flag is set.
 func (s *StaticFlag[T, Self]) Requires(names ...string) Self {
 	// copy to prevent external mutation
 	s.meta.requires(names...)

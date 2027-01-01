@@ -8,7 +8,10 @@ import (
 
 // checkRequirements ensures all flag dependencies are satisfied.
 func (f *FlagSet) checkRequirements() error {
-	return validate.CheckRequirements(f.staticFlagsMap, f.staticFlagsOrder)
+	if err := validate.CheckRequirements(f.staticFlagsMap, f.staticFlagsOrder); err != nil {
+		return err
+	}
+	return validate.CheckDynamicRequirements(f.dynamicGroupsOrder)
 }
 
 // checkNotEmpty ensures explicitly set static flags contain a non-empty value.

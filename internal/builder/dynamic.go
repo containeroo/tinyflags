@@ -124,7 +124,7 @@ func (d *DynamicFlag[T]) HideDefault() *DynamicFlag[T] {
 	return d
 }
 
-// Requires marks this flag as required by the given flag.
+// Requires names the other flags that must be set when this flag is set.
 func (d *DynamicFlag[T]) Requires(names ...string) *DynamicFlag[T] {
 	// copy to prevent external mutation
 	d.meta.requires(names...)

@@ -280,3 +280,29 @@ func CheckDynamicOneOfGroups(groups []*dynamic.Group) error {
 	}
 	return nil
 }
+
+// CheckDynamicRequirements checks each dependency against the same instance ID.
+func CheckDynamicRequirements(groups []*dynamic.Group) error {
+	for _, group := range groups {
+		items := group.Items()
+		for _, field := range group.Flags() {
+			if len(field.Requires) == 0 {
+				continue
+			}
+			for _, id := range group.Instances() {
+				if _, set := items[field.Name].Value.GetAny(id); !set {
+					continue
+				}
+				for _, name := range field.Requires {
+					if item, exists := items[name]; exists {
+						if _, set := item.Value.GetAny(id); set {
+							continue
+						}
+					}
+					return fmt.Errorf("--%s.%s.%s requires --%s.%s.%s", group.Name(), id, field.Name, group.Name(), id, name)
+				}
+			}
+		}
+	}
+	return nil
+}
