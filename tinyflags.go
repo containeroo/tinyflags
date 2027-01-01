@@ -166,3 +166,6 @@ type BoolFlag = scalar.BoolFlag
 
 // CounterFlag counts repeated occurrences of a flag.
 type CounterFlag = scalar.CounterFlag
+
+// DynamicBoolFlag configures a boolean field for each group instance.
+type DynamicBoolFlag = dynamic.BoolFlag
