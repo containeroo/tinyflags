@@ -40,7 +40,14 @@ func (c *Command) ParseRunner(args []string) (Runner, error) {
 		return nil, fmt.Errorf("tinyflags: no command runner registered for command %q", selected.FullName())
 	}
 
-	return selected.builder()
+	runner, err := selected.builder()
+	if err != nil {
+		return nil, err
+	}
+	if runner == nil {
+		return nil, fmt.Errorf("tinyflags: command builder returned a nil Runner")
+	}
+	return runner, nil
 }
 
 // setBuilder stores the internal runner builder shared by all registration styles.
@@ -268,3 +275,12 @@ type runnerFunc func(context.Context) error
 
 // Run passes the caller's context to the handler.
 func (fn runnerFunc) Run(ctx context.Context) error { return fn(ctx) }
+
+// Build registers a typed factory called after a successful parse.
+func (c *Command) Build(fn func() (Runner, error)) *Command {
+	if fn == nil {
+		panic("tinyflags: command builder cannot be nil")
+	}
+	c.setBuilder(fn)
+	return c
+}
