@@ -75,3 +75,25 @@ func fuzzArgs(joined string) []string {
 	}
 	return args
 }
+
+// FuzzCommandRouting exercises local, inherited and dynamic options across reparses.
+func FuzzCommandRouting(f *testing.F) {
+	for _, seed := range []string{"serve\n-vp81", "serve\n--server.a.addr=x", "serve\n--\n--help", "--address\nserve", "serve\n-vx"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input string) {
+		if len(input) > 2048 {
+			t.Skip()
+		}
+		cmd := tinyflags.NewCommand("app", tinyflags.ContinueOnError)
+		count := cmd.Counter("verbose", 0, "").Short("v").Value()
+		cmd.String("host", "", "").Alias("address")
+		child := cmd.Command("serve", "")
+		port := child.Int("port", 80, "").Short("p").Value()
+		child.DynamicGroup("server").String("addr", "", "")
+		_ = cmd.Parse(fuzzArgs(input))
+		if err := cmd.Parse([]string{"serve", "-vp81"}); err != nil || *count != 1 || *port != 81 || cmd.SelectedCommand() != child {
+			t.Fatalf("unexpected state after reparse: count=%d port=%d err=%v", *count, *port, err)
+		}
+	})
+}
